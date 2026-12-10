@@ -384,6 +384,11 @@
   }
   .ansbox.ok { border-bottom-color: var(--ok-dark); color: var(--ok-dark); }
   .ansbox.ng { border-bottom-color: var(--oops-dark); color: var(--oops-dark); }
+  /* 九九で ゆっくりだった正解に出る ひとこと。カードの下の ふちに かさねて、高さを かえない(横向きiPadで パッドが おりないように) */
+  #mCard { position: relative; }
+  .m-again { position: absolute; left: 50%; bottom: -18px; transform: translateX(-50%); margin: 0; white-space: nowrap;
+    background: var(--ok-dark); color: #fff; font-weight: 800; font-size: clamp(14px, 2.4vw, 18px); padding: 5px 14px; border-radius: 999px;
+    box-shadow: 0 3px 0 rgba(0,0,0,.25); z-index: 2; }
   .pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; padding-bottom: 64px; width: min(100%, 420px); margin-inline: auto; }
   .key {
     appearance: none; cursor: pointer; min-height: 68px;
@@ -1500,8 +1505,14 @@
     { id: "sub21", name: "ひきざん",    sub: "2けた − 1けた", n: 7, on: true },
     // 九九は段ごとではなく、親が「まだ覚えていない」ものを1つずつ選ぶ(10/5〜。P().kuSel = ["3x7", …])。
     // 段ごとだったころの記録(ku2〜ku9)は保存に残してある
+    // 12/10〜 親「九九は ほぼ覚えた。ランダムかつ少しスピードを」→ ふだんは 2〜9のだん ぜんぶ から ランダム(P().kuMode = "all")。
+    // 表で選ぶ形(P().kuMode = "pick")にも親メニューで もどせる
     { id: "kuku",  name: "九九",       sub: "",              n: 8, on: true,  ku: true }
   ];
+  // 九九で「おそかった問題は もう一回」: 正解でも これより かかった問題は、まちがいと同じく うしろに回る。
+  // 画面に タイマーは出さない(カウントダウンは 追われて失速する)。1問につき もう一回は 1度まで(終わらなくならないように)
+  const KU_SLOW_DEFAULT = 5;     // びょう。親メニューで 0(しない)・3・4・5・7 を選べる
+  const KU_SLOW_REPEAT = 1;
   const KU_DANS = [2, 3, 4, 5, 6, 7, 8, 9];
   // ---------------------------------------------------------------
   // カードめいじん: 奨学社のリングカード(表=もんだい、うら=こたえ)を画面でめくる。
@@ -2746,19 +2757,24 @@
     if (!m[id]) m[id] = { best: null, runs: [], done: 0 };
     if (!m[id].runs) m[id].runs = [];
     if (id === "kuku") {             // 選ぶ九九が変わったら タイムは新しく はじめる(ちがう問題どうしは くらべられない)
-      const sig = kuSel().slice().sort().join(",");
+      const sig = kuMode() === "all" ? "all" : kuSel().slice().sort().join(",");
       if (m[id].sig !== sig) { m[id].sig = sig; m[id].best = null; m[id].runs = []; }
       if (!m[id].c) m[id].c = {};    // 出た回数(少ないものから出す)
     }
     return m[id];
   }
   function kuSel() { const p = P(); if (!p.kuSel) p.kuSel = []; return p.kuSel; }
+  function kuMode() { return P().kuMode === "pick" ? "pick" : "all"; }   // まだ決めていない保存は「ぜんぶ ランダム」
+  function kuAll() { return KU_DANS.flatMap(d => [1, 2, 3, 4, 5, 6, 7, 8, 9].map(b => d + "x" + b)); }
+  function kuPool() { return kuMode() === "all" ? kuAll() : kuSel(); }
+  function kuSlowSec() { const v = P().kuSlow; return v === undefined || v === null ? KU_SLOW_DEFAULT : v; }
   function kuSub() {                 // 「3・7のだん」のように、どの段から出るか
+    if (kuMode() === "all") return "2〜9のだん ぜんぶ";
     const ds = KU_DANS.filter(d => kuSel().some(x => x.split("x")[0] === String(d)));
     return ds.join("・") + "のだん";
   }
   function evOn(ev) {
-    if (ev.ku) return kuSel().length > 0;
+    if (ev.ku) return kuPool().length > 0;
     const on = (state.mOn && state.mOn[ev.id]);
     return on === undefined ? ev.on : !!on;
   }
@@ -2801,7 +2817,7 @@
   // くりかえして8問にするが、同じ問題を続けては出さない
   function buildMQueue(ev) {
     if (ev.ku) {
-      const r = evRec("kuku"), sel = shuffle(kuSel().slice()), q = [];
+      const r = evRec("kuku"), sel = shuffle(kuPool().slice()), q = [];
       sel.sort((a, b) => (r.c[a] || 0) - (r.c[b] || 0));
       let pool = [];
       while (q.length < ev.n && sel.length) {
@@ -2810,7 +2826,7 @@
         q.push(pool.splice(i, 1)[0]);
       }
       q.forEach(x => { r.c[x] = (r.c[x] || 0) + 1; });
-      return q.map(x => { const [a, b] = x.split("x").map(Number); return { t: a + " × " + b, a: String(a * b) }; });
+      return q.map(x => { const [a, b] = x.split("x").map(Number); return { t: a + " × " + b, a: String(a * b), ku: true, slow: 0 }; });
     }
     const q = [], seen = {};
     for (let tries = 0; q.length < ev.n && tries < 500; tries++) {
@@ -2820,7 +2836,7 @@
     return q;
   }
 
-  let mEv = null, mQueue = [], mTotal = 0, mTyped = "", mStart = 0, mPaid = false, mLock = false;
+  let mEv = null, mQueue = [], mTotal = 0, mTyped = "", mStart = 0, mPaid = false, mLock = false, mQStart = 0;
 
   function startMStage(ev) {
     unlockAudio(); mRollDay();
@@ -2841,6 +2857,7 @@
     $("mWallet2").textContent = P().coins.toLocaleString();
     $("mCard").innerHTML = '<p class="sum">' + esc(q.t) + ' = <span class="ansbox" id="mAns">' +
       (mTyped || "&nbsp;") + '</span></p>';
+    mQStart = Date.now();                             // 1問ごとの時間(九九の「おそかったら もう一回」用。画面には出さない)
     const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "けす", "0", ""];
     $("mPad").innerHTML = keys.map(k =>
       k === "" ? '<span></span>'
@@ -2860,7 +2877,15 @@
     if (mTyped.length < q.a.length) return;           // まだ桁が足りない
     mLock = true;
     const box = $("mAns");
-    if (mTyped === q.a) {
+    const slowSec = q.ku ? kuSlowSec() : 0;
+    if (mTyped === q.a && slowSec && q.slow < KU_SLOW_REPEAT && Date.now() - mQStart > slowSec * 1000) {
+      // 正解。でも ゆっくりだったので、あとで もう一回(ブロックは ふやさない・コインも へらさない)
+      q.slow++;
+      box.className = "ansbox ok"; sfxRight();
+      $("mCard").insertAdjacentHTML("beforeend", '<p class="m-again">せいかい! あとで もういっかい。はやく いえるかな？</p>');
+      mQueue.push(mQueue.shift());
+      setTimeout(() => { mTyped = ""; mLock = false; renderMQuestion(); }, 1300);
+    } else if (mTyped === q.a) {
       box.className = "ansbox ok"; sfxRight();
       const blk = $("mProgress").children[Math.max(0, mTotal - mQueue.length)];
       if (blk) blk.className = "pblock done breaking";
@@ -4732,7 +4757,16 @@
       M_EVENTS.filter(ev => !ev.ku).map(ev => '<label style="font-size:13px;font-weight:700"><input type="checkbox" class="mchk" data-ev="' +
         ev.id + '"' + (evOn(ev) ? " checked" : "") + '> ' + esc(evName(ev)) + '</label>').join("") +
       '</div>' +
-      '<p class="hint" style="margin-top:12px"><b>九九</b>（まだ覚えていないものを押して選ぶ。選んだものだけが「九九」に出る。段の名前を押すと、その段をまとめて切り替え）</p>' +
+      '<p class="hint" style="margin-top:12px"><b>九九の出しかた</b></p>' +
+      '<div class="row" style="gap:14px">' +
+        '<label style="font-size:13px;font-weight:700"><input type="radio" name="kuMode" value="all"' + (kuMode() === "all" ? " checked" : "") + '> 2〜9の段 ぜんぶからランダム</label>' +
+        '<label style="font-size:13px;font-weight:700"><input type="radio" name="kuMode" value="pick"' + (kuMode() === "pick" ? " checked" : "") + '> 下の表で選んだものだけ</label>' +
+      '</div>' +
+      '<div class="row"><label for="kuSlow">おそかった問題をもう一回</label><select id="kuSlow">' +
+        [[0, "しない"], [7, "7秒より かかったら"], [5, "5秒より かかったら"], [4, "4秒より かかったら"], [3, "3秒より かかったら"]].map(o =>
+          '<option value="' + o[0] + '"' + (kuSlowSec() === o[0] ? " selected" : "") + '>' + o[1] + '</option>').join("") + '</select></div>' +
+      '<p class="hint">正解でも時間がかかった問題は、うしろに回ってもう一度出ます（1問につき1度まで。画面にタイマーは出ません）</p>' +
+      '<p class="hint" style="margin-top:8px"><b>九九の表</b>（「選んだものだけ」のときに使う。押したものだけが出る。段の名前を押すと、その段をまとめて切り替え）</p>' +
       '<div class="kugrid">' + KU_DANS.map(d => '<button class="kudan" data-d="' + d + '">' + d + 'の段</button>' +
         [1, 2, 3, 4, 5, 6, 7, 8, 9].map(b => '<button class="kuc' + (kuSel().indexOf(d + "x" + b) >= 0 ? " on" : "") + '" data-k="' + d + "x" + b + '">' +
           d + "×" + b + '</button>').join("")).join("") + '</div>' +
@@ -4831,8 +4865,14 @@
     });
     const kuShow = () => {
       Array.from(document.querySelectorAll(".kuc")).forEach(b => b.classList.toggle("on", kuSel().indexOf(b.getAttribute("data-k")) >= 0));
-      $("kuCount").textContent = kuSel().length ? "選択中 " + kuSel().length + "問（1回8問。少ないときは繰り返して8問）" : "選択なし（「九九」は出ません）";
+      $("kuCount").textContent = kuMode() === "all" ? "いまは 2〜9の段 ぜんぶ（72問）からランダムに 1回8問。表の選択は使っていません（選択中 " + kuSel().length + "問）"
+        : kuSel().length ? "選択中 " + kuSel().length + "問（1回8問。少ないときは繰り返して8問）" : "選択なし（「九九」は出ません）";
+      $("kuCount").previousElementSibling.style.opacity = kuMode() === "all" ? ".45" : "1";
     };
+    Array.from(document.querySelectorAll('input[name="kuMode"]')).forEach(r => {
+      r.onchange = () => { if (r.checked) { P().kuMode = r.value; save(); kuShow(); } };
+    });
+    $("kuSlow").onchange = () => { P().kuSlow = Number($("kuSlow").value); save(); };
     const kuSet = (k, on) => { const s = kuSel(), i = s.indexOf(k); if (on && i < 0) s.push(k); if (!on && i >= 0) s.splice(i, 1); };
     Array.from(document.querySelectorAll(".kuc")).forEach(b => {
       b.onclick = () => { const k = b.getAttribute("data-k"); kuSet(k, kuSel().indexOf(k) < 0); save(); kuShow(); };
