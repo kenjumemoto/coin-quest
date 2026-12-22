@@ -2462,11 +2462,39 @@ window.W3 = (function () {
     "間":["曜","時","聞","開"], "後":["前","行","複"], "週":["道","同","周"], "計":["算","数","話"],
     "半":["午","分","羊"], "番":["香","審","畑"], "直":["真","具","県"], "紙":["細","線","氏"]
   });
+  // 第五回(2026年度)。38字。注記に「全て二年生で習う漢字」。並びは 出題表の とおり(右の列から)
+  const KANJI_5 = [
+    ["東",["トウ","ひがし"],true], ["西",["セイ","サイ","にし"],true], ["南",["ナン","みなみ"],true], ["北",["ホク","きた"],true],
+    ["地",["チ","ジ"],true], ["方",["ホウ","かた"],true], ["形",["ケイ","ギョウ","かた","かたち"],true], ["長",["チョウ","ながい"],true],
+    ["図",["ズ","ト"],true], ["角",["カク","かど","つの"],true], ["丸",["ガン","まる","まるい","まるめる"],true], ["台",["ダイ","タイ"],true],
+    ["自",["ジ","シ","みずから"],true], ["思",["シ","おもう"],true], ["考",["コウ","かんがえる"],true], ["答",["トウ","こたえる","こたえ"],true],
+    ["言",["ゲン","ゴン","いう","こと"],true], ["理",["リ"],true], ["色",["ショク","シキ","いろ"],true], ["絵",["カイ","エ"],true],
+    ["画",["ガ","カク"],true], ["用",["ヨウ","もちいる"],true], ["工",["コウ","ク"],true], ["作",["サク","サ","つくる"],true],
+    ["新",["シン","あたらしい","あらた"],true], ["古",["コ","ふるい","ふるす"],true], ["社",["シャ","やしろ"],true], ["寺",["ジ","てら"],true],
+    ["門",["モン"],true], ["京",["キョウ"],true], ["里",["リ","さと"],true], ["活",["カツ"],true],
+    ["元",["ゲン","ガン","もと"],true], ["歌",["カ","うた","うたう"],true], ["声",["セイ","こえ"],true], ["食",["ショク","くう","たべる"],true],
+    ["魚",["ギョ","うお","さかな"],true], ["米",["ベイ","マイ","こめ"],true]
+  ];
+  Object.assign(LOOKALIKE, {
+    "東":["京","米","画"], "西":["図","色","角"], "南":["角","用","門"], "北":["地","活","作"], "地":["社","活","北"],
+    "方":["丸","元","古"], "形":["新","画","作"], "長":["食","声","考"], "図":["画","西","角"], "角":["用","南","魚"],
+    "丸":["方","元","工"], "台":["古","言","答"], "自":["言","里","画"], "思":["里","画","魚"], "考":["寺","声","長"],
+    "答":["台","食","絵"], "言":["台","古","京"], "理":["地","画","思"], "色":["魚","声","角"], "絵":["答","社","台"],
+    "画":["図","西","里"], "用":["角","南","門"], "工":["元","方","古"], "作":["北","活","社"], "新":["形","歌","社"],
+    "古":["台","言","工"], "社":["地","寺","作"], "寺":["考","声","社"], "門":["用","角","南"], "京":["東","言","古"],
+    "里":["画","思","魚"], "活":["古","作","社"], "元":["工","方","考"], "歌":["新","絵","答"], "声":["寺","考","色"],
+    "食":["長","答","米"], "魚":["里","思","角"], "米":["東","京","食"]
+  });
+  // 出題表には のっていないが、ほんとうは そうも読む よみ。問題には 出さず、まちがいの選択肢から 外すためだけに使う
+  // (門=かど は 角=かど と、京=ケイ は 形=ケイ と ぶつかる。正解が2つある問題に なってしまう)
+  const ALSO_READ = { "門":["かど"], "京":["ケイ"], "万":["バン"], "姉":["シ"], "風":["フ"] };
   const QUESTS = [
     { id: "kanji-2026-3", type: "kanji", name: "だい3かい かんじ",
       due: "2026-09-20", items: KANJI_3 },
     { id: "kanji-2026-4", type: "kanji", name: "だい4かい かんじ",
-      due: "2026-11-15", items: KANJI_4 }
+      due: "2026-11-15", items: KANJI_4 },
+    { id: "kanji-2026-5", type: "kanji", name: "だい5かい かんじ",
+      due: "", items: KANJI_5 }      // テスト(2027-01-24)は 英検と同じ日で 受けない。勉強だけなので 日づけは入れない(カウントダウンも 上限なしの日も 出ない)
     // 次の出題表が来たら、ここに1ブロック足すだけ。上は触らない
   ];
   // ---------------------------------------------------------------
@@ -3056,7 +3084,9 @@ window.W3 = (function () {
       if (!due) return;
       if (keyToDate(todayKey()) <= new Date(due + "T00:00:00")) return;
       const next = QUESTS[QUESTS.indexOf(cur) + 1];
-      if (next) state.quest = next.id;
+      if (!next) return;
+      state.quest = next.id;
+      for (const k of Object.keys(state.players)) { const t = state.players[k].today; if (t) t.kcap = null; }   // きょうの上限は 新しい かだいで 決めなおす
     })();
     for (const k of Object.keys(PLAYERS)) if (!state.players[k].quests) state.players[k].quests = {};   // 古い保存データを拾う
     for (const k of Object.keys(PLAYERS)) if (!state.players[k].math) state.players[k].math = {};
@@ -3502,7 +3532,7 @@ window.W3 = (function () {
     const need = kRoundsNeeded();
     if (need <= 0) return KDAILY_MIN;                 // 達成後も少しは遊べる
     const dl = daysLeft();
-    if (dl === null) return KDAILY_MIN;               // 日づけ未設定のうちは詰め込まない
+    if (dl === null || dl < 0) return KDAILY_MIN;     // 日づけ未設定・テストが終わったあとは ふだんの回数(12/22まで 終わったあとも 上限なしに なっていた)
     if (dl <= 1) return KCAP_FREE;                    // テストが今日か明日なら、ぜんぶ おぼえるまで
     const d = dl;
     return Math.min(KDAILY_MAX, Math.max(KDAILY_MIN, Math.ceil(need / d)));
@@ -3561,7 +3591,7 @@ window.W3 = (function () {
     const items = quest().items, k = it[0], yomis = it[1];
     if (kind === "A") {                                   // 漢字 -> よみ
       const ans = yomis[rnd(yomis.length)];
-      const mine = new Set(yomis), opts = [{ t: ans, ok: true }];
+      const mine = new Set(yomis.concat(ALSO_READ[k] || [])), opts = [{ t: ans, ok: true }];
       const pool = shuffle(items.filter(x => x[0] !== k).slice());
       for (const x of pool) {
         if (opts.length === 4) break;
@@ -3579,7 +3609,7 @@ window.W3 = (function () {
     const unique = yomis.filter(y => !shared(y));
     const ans = unique.length ? unique[rnd(unique.length)] : yomis[rnd(yomis.length)];
     const opts = [{ t: k, ok: true }];
-    const ok = x => x[1].indexOf(ans) < 0 && !opts.some(o => o.t === x[0]);   // 同じよみの字は入れない
+    const ok = x => x[1].indexOf(ans) < 0 && (ALSO_READ[x[0]] || []).indexOf(ans) < 0 && !opts.some(o => o.t === x[0]);   // 同じよみの字は入れない
     const look = (LOOKALIKE[k] || []);
     const near = shuffle(others.filter(x => look.indexOf(x[0]) >= 0));        // 形が似ている字を優先
     for (const x of near) { if (opts.length === 4) break; if (ok(x)) opts.push({ t: x[0], ok: false }); }
