@@ -1083,6 +1083,20 @@
   @media (max-width: 560px) { .wd-res { top: calc(258px + var(--wt)); font-size: 21px; } .wd.tut .wd-res { top: calc(330px + var(--wt)); } }
   @media (max-height: 480px) { .wd-res { top: calc(192px + var(--wt)); font-size: 20px; padding: 8px 22px 12px; min-height: 0; } }
 
+  /* --- お正月の ふくろ さがし --- */
+  .wd-bag { appearance: none; cursor: pointer; position: absolute; left: 14px; top: calc(116px + var(--wt)); display: flex; align-items: center; gap: 9px; padding: 5px 14px 7px 8px; min-height: 58px; color: #fff; font-family: var(--font-ja); font-weight: 800; font-size: 16px; line-height: 1.25; text-align: left; background: var(--panel); border: 3px solid #ffce54; border-radius: 13px; box-shadow: var(--drop); }
+  .wd-bag[hidden], .wd.tut .wd-bag { display: none; } .wd-bag > svg { width: 32px; height: 43px; flex: none; } .wd-bag.off { border-color: rgba(255, 255, 255, .22); } .wd-bag.off > svg:first-child { filter: grayscale(1) brightness(.75); }
+  @media (orientation: portrait) and (min-width: 561px) { .wd.ny .wd-say { top: calc(188px + var(--wt)); } .wd.ny .wd-res { top: calc(272px + var(--wt)); } }
+  .wd-bag .ar { display: none; width: 40px; height: 40px; } .wd-bag.led .ar { display: block; } .wd-bag .sp { width: 26px; height: 26px; } .wd-bag.off .sp { display: none; }
+  .chest.nybag svg { display: block; height: 176px; width: auto; filter: drop-shadow(0 8px 10px rgba(0, 0, 0, .45)); }
+  #nyRow { gap: 10px; }
+  .nycoin { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; font-weight: 800; font-size: 20px; animation: lootin .45s cubic-bezier(.2, 1.6, .5, 1) backwards; } .nycoin b { font-family: var(--font-en); font-size: 46px; line-height: 1; color: #ffe27a; }
+  .wd-box .nymsg { display: inline-block; max-width: 92%; margin: 8px auto 10px; padding: 10px 20px; background: #fffaf0; color: #7a1a18; border: 3px solid #dc2f2a; border-radius: 14px; font-size: 22px; line-height: 1.45; overflow-wrap: anywhere; } .wd-box .nymsg small { display: block; font-size: 15px; color: #a0522d; }
+  @media (orientation: landscape) and (max-height: 860px), (max-width: 560px) { .result.two { gap: 6px; } .result.two .hint { margin: 0; } .result.two .big-word { font-size: 52px; } .result.two .chest.open img { height: 72px !important; } }
+  .sunplus .bagi { width: 24px; height: 32px; } .sunplus + .sunplus { margin-top: 0; }
+  @media (max-height: 480px) { .chest.nybag svg { height: 128px; } }
+  @media (max-width: 560px), (max-height: 480px) { .wd-bag { top: calc(96px + var(--wt)); min-height: 0; padding: 3px 8px 4px 5px; font-size: 0; gap: 5px; } .wd-bag > svg { width: 26px; height: 35px; } }
+
   /* --- おひさま(のこりの 明るい時間)と 夜 --- */
   .wd-sun { display: flex; align-items: center; gap: 1px; padding: 5px 9px; min-height: 58px; } .wd-sun[hidden], .wd-tr .skybtn[hidden] { display: none; } .wd-sun svg { width: 36px; height: 36px; display: block; }
   .sunplus { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 8px 0 0; font-weight: 800; font-size: 19px; color: #ffe27a; text-shadow: 0 2px 0 #1a1d2b, 0 0 8px rgba(0, 0, 0, .8); animation: lootin .45s .6s cubic-bezier(.2, 1.6, .5, 1) backwards; } .sunplus svg { width: 38px; height: 38px; }
@@ -1338,6 +1352,7 @@
     <button class="wd-jump" id="wJump" aria-label="ジャンプ"><svg viewBox="0 0 48 48" width="50" height="50" aria-hidden="true"><path d="M24 5L43 25H32v17H16V25H5z" fill="#fff" stroke="#14141c" stroke-width="3" stroke-linejoin="round"/></svg><span>ジャンプ</span></button>
     <div class="wd-say off" id="wSay"></div>
     <button class="btn gold wd-res" id="wRes" hidden></button>
+    <button class="wd-bag" id="wBag" hidden></button>
     <div class="wd-bot">
       <div class="wd-bar" id="wBar"></div>
       <button class="btn wd-next green" id="wNext"></button>
@@ -1364,12 +1379,12 @@ window.W3 = (function () {
 
   // ---- ブロックの種類。数字は保存に入るので かえない・使いまわさない ----
   const B = { AIR: 0, GRASS: 1, DIRT: 2, ROCK: 3, SAND: 4, LOG: 6, LEAF: 7, SNOW: 8, ORE1: 9, ORE2: 10, ORE3: 11, HARD: 12, PINE: 13, SAKURA: 14, BIRCH: 15, PINELOG: 16,
-    PLANK: 20, GLASS: 21, BRICKS: 22, RBRICK: 23, IRON: 24, GOLD: 25, CRYSTAL: 26, ROOF: 27, WHITE: 28, RED: 29, BLUE: 30, YELLOW: 31, LANTERN: 32,
+    PLANK: 20, GLASS: 21, BRICKS: 22, RBRICK: 23, IRON: 24, GOLD: 25, CRYSTAL: 26, ROOF: 27, WHITE: 28, RED: 29, BLUE: 30, YELLOW: 31, LANTERN: 32, DARUMA: 33, KADO: 34, MOCHI: 35, CHOCHIN: 36,      // 33〜36 = お正月の かざり(2026-12-24)
     TUFT: 40, FL1: 41, FL2: 42, FL3: 43, FERN: 44 };
   const isCross = b => b >= 40;
   const isGlass = b => b === B.GLASS;
   const solid = b => b !== 0 && b < 40 && b !== B.GLASS;          // となりの面を かくすか
-  const GLOW = { 32: 15, 26: 7, 11: 5 };
+  const GLOW = { 32: 15, 26: 7, 11: 5, 36: 13 };
 
   // ---------------------------------------------------------------
   // もよう(32×32)。1まいずつ 計算で描く。a = でこぼこの高さ(影のつきかたに使う)
@@ -1443,6 +1458,20 @@ window.W3 = (function () {
   T.blue = tile(paint(R("#143a86", "#2259bd", "#3a7de0", "#7fb4fa"), 251));
   T.yellow = tile(paint(R("#b57a08", "#eab020", "#fbd043", "#ffee9a"), 261));
   T.lantern = tile((x, y) => { const e = Math.min(x, y, 31 - x, 31 - y), bar = Math.abs(x - 15.5) < 1.6 || Math.abs(y - 15.5) < 1.6; if (e < 3) return px(hx(e === 1 ? "#6a5138" : "#3a2a1c"), .9); if (e === 3 || bar) return px(hx("#5a3c20"), .6); const d = Math.hypot(x - 15.5, y - 15.5) / 18; return px(ramp(R("#fff9d8", "#ffe08a", "#ffb03a"), d), .3); });
+  // お正月の かざり(だるま・かどまつ・かがみもち・ちょうちん)
+  const redPx = paint(R("#7d1618", "#b92624", "#d93d33", "#f57a64"), 241);
+  T.daruma = tile((x, y) => { const X = Math.abs(x - 15.5), fd = Math.hypot(X / 10.5, (y - 12.5) / 8.2), ed = Math.hypot(X - 4.6, y - 12.6), wd = Math.hypot(X - 4.6, y - 12.6);
+    if (fd < 1) { if (ed < 1.7) return px(hx("#16131a"), .9); if (wd < 3) return px(hx("#ffffff"), .9); if (y > 6.2 && y < 9.4 && X > 1.6 && X < 8.4 && Math.abs(y - (9.4 - X * .28)) < 1.25) return px(hx("#1c1719"), .8); if (y > 16.4 && y < 18 && X < 3) return px(hx("#a8332c"), .5); if (X > 6.4 && y > 15 && Math.abs(y - 17 - (X - 7)) < .9) return px(hx("#1c1719"), .8); return px(ramp(R("#f0cfa8", "#fbe6cb"), 1 - fd * .6), .8); }
+    if (fd < 1.16) return px(hx("#f0b52c"), .9); if (y > 22 && y < 31) { const w = Math.abs(((x + (y > 26 ? 4 : 0)) % 8) - 3.5); if (Math.abs(y - (y > 26 ? 28.5 : 24.2) + w * .45 - .8) < .8) return px(hx("#f4c23c"), .9); } return redPx(x, y); });
+  T.kado = tile((x, y) => { if (y > 21) { if (y === 22 || y === 23 || y === 29) return px(hx((x >> 1) % 2 ? "#f6f1e6" : "#d93d33"), .9); const n = hash2(x, y >> 2, 401) * .5 + vn(x / 1.5, y / 8, 21, 402) * .5; return px(ramp(R("#a98544", "#cfae66", "#ead08e"), n), .7); }
+    for (const p of [[15.5, 3, 4.2], [7, 8, 3.7], [24.5, 10, 3.7]]) { const u = x - p[0]; if (Math.abs(u) > p[2]) continue; const top = p[1] + u * .9; if (y < top - 2.4) continue; if (y < top + 1.4) return px(hx("#f3efb4"), .95); if ((y - Math.floor(p[1])) % 8 === 6) return px(hx("#2f6a25"), .2); return px(ramp(R("#3c7f2d", "#6fb845", "#a9dc70"), .75 - Math.abs(u + 1) / p[2] * .7), .85); }
+    const n = hash2(x + (y >> 1), y, 403); return px(ramp(R("#12331c", "#1f5230", "#3a7d47"), n), n * .6); });
+  T.kadotop = tile((x, y) => { for (const p of [[15.5, 13, 5], [7.5, 20, 4.4], [24, 20, 4.4]]) { const d = Math.hypot(x - p[0], y - p[1]); if (d < p[2] - 1.6) return px(hx("#f3efb4"), .6); if (d < p[2]) return px(hx("#5fa53c"), .9); } const n = hash2(x, y, 404); return px(ramp(R("#12331c", "#1f5230", "#3a7d47"), n), n * .6); });
+  T.mochi = tile((x, y) => { const X = Math.abs(x - 15.5), o = Math.hypot(X, y - 5.5), a = Math.pow(X / 9.6, 2) + Math.pow((y - 13) / 4.6, 2), b = Math.pow(X / 13.4, 2) + Math.pow((y - 20.6) / 5, 2); if (y < 3 && x > 15 && x < 21 && y > 4 - (x - 14)) return px(hx("#3f8a2c"), .9); if (o < 4) return px(ramp(R("#d9660f", "#f58a1e", "#ffb84a"), .9 - o / 6 - (x > 16 ? .15 : 0)), .9); if (a < 1) return px(ramp(R("#d9d4c6", "#fbf9f2", "#ffffff"), 1.05 - a * .8 - (y - 9) * .03), .9); if (b < 1) return px(ramp(R("#d0cabb", "#f4f1e7", "#ffffff"), 1 - b * .75 - (y - 16) * .04), .9);
+    if (y > 24) { if (y === 25) return px(hx("#f7dba0"), .9); const h = Math.hypot(X, y - 29); return h < 2 ? px(hx("#6a4520"), .1) : px(ramp(R("#b98544", "#d9a862", "#eec689"), hash2(x >> 2, y, 405) * .8), .8); } return px(shade(redPx(x, y), .92), .5); });
+  T.mochitop = tile((x, y) => { const d = Math.hypot(x - 15.5, y - 15.5); if (Math.abs(x - y) < 1.4 && x > 16 && x < 23) return px(hx("#3f8a2c"), .95); if (d < 6) return px(ramp(R("#d9660f", "#f58a1e", "#ffb84a"), .95 - d / 9), .95); if (d < 11) return px(ramp(R("#d9d4c6", "#fbf9f2", "#ffffff"), 1.4 - d / 11), .9); if (d < 14.6) return px(ramp(R("#d0cabb", "#f4f1e7"), 1.7 - d / 11), .8); return px(shade(redPx(x, y), .92), .5); });
+  T.chochin = tile((x, y) => { const X = Math.abs(x - 15.5); if (y < 4 || y > 27) return px(hx(y === 3 || y === 28 ? "#f0b52c" : "#1d1a22"), .8); const rib = y % 4 === 0, s = Math.hypot(X - 0, (y - 15.5) * .9) < 6.4, k = Math.hypot(X, y - 15.5) / 17; if (s && !rib) { const star = Math.abs(X) + Math.abs(y - 15.5) < 5; return px(hx(star ? "#ffe27a" : "#fff6d6"), .4); } return px(shade(ramp(R("#ff8a5c", "#f0432f", "#c4211d"), k), rib ? .72 : 1), rib ? .2 : .6); });
+  T.chotop = tile((x, y) => { const d = Math.max(Math.abs(x - 15.5), Math.abs(y - 15.5)); return d < 5 ? px(hx("#ffcf4d"), .4) : d < 7 ? px(hx("#f0b52c"), .9) : px(ramp(R("#141218", "#2a2630"), fbm(x, y, 406)), .6); });
   // 草・花(ぬき型)
   const blades = (cols, n, s, tall) => { const g = new Array(TS * TS).fill(null), r = rng(s); for (let i = 0; i < n; i++) { let bx = 3 + r() * 26, h = tall * (.5 + r() * .5), lean = (r() - .5) * 9, c = r(); for (let k = 0; k < h; k++) { const t = k / h, X = Math.round(bx + lean * t * t), Y = 31 - k; for (let w = 0; w < (t < .5 ? 2 : 1); w++) if (X + w >= 0 && X + w < 32 && Y >= 0) g[X + w + Y * 32] = ramp(cols, .1 + t * .75 + c * .2); } } return g; };
   const cut = g => (x, y) => { const c = g[x + y * 32]; return c ? [c[0], c[1], c[2], 255] : [90, 140, 60, 0]; };
@@ -1459,9 +1488,10 @@ window.W3 = (function () {
   face(9, T.ore1); face(10, T.ore2); face(11, T.ore3); face(12, T.hard); face(13, T.pine); face(14, T.sakura); face(15, T.logtop, T.birch); face(16, T.logtop, T.pinelog);
   face(20, T.plank); face(21, T.glass); face(22, T.bricks); face(23, T.rbrick); face(24, T.iron); face(25, T.gold); face(26, T.crystal); face(27, T.roof);
   face(28, T.white); face(29, T.red); face(30, T.blue); face(31, T.yellow); face(32, T.lantern);
+  face(33, T.red, T.daruma, T.red); face(34, T.kadotop, T.kado, T.kadotop); face(35, T.mochitop, T.mochi, T.white); face(36, T.chotop, T.chochin, T.chotop);
   face(40, T.tuft); face(41, T.fl1); face(42, T.fl2); face(43, T.fl3); face(44, T.fern);
   const ROTL = { 7: 1, 13: 1, 14: 1 };
-  const MAT = { 24: 1, 25: 1, 21: 2, 26: 3, 32: 4, 11: 5, 7: 6, 13: 6, 14: 6 };   // 1 金ぞく 2 ガラス 3 すいしょう 4 あかり 5 光る石 6 葉
+  const MAT = { 24: 1, 25: 1, 21: 2, 26: 3, 32: 4, 36: 4, 11: 5, 7: 6, 13: 6, 14: 6 };   // 1 金ぞく 2 ガラス 3 すいしょう 4 あかり 5 光る石 6 葉
 
   let TEX = null, AVG = [];                          // 全部のもよう(RGBA)。アイコン作りにも使う
   function bakeTiles() {
@@ -1478,7 +1508,7 @@ window.W3 = (function () {
     const c = document.createElement("canvas"); c.width = c.height = size; const g = c.getContext("2d"); g.imageSmoothingEnabled = false;
     const f = FACE[b], s = size, cx = s / 2, a = s * .43, h = s * .25, top = s * .04, ht = s * .46;
     const quad = (t, m, k2) => { g.save(); g.setTransform(m[0] / TS, m[1] / TS, m[2] / TS, m[3] / TS, m[4], m[5]); g.drawImage(tileCanvas(t), 0, 0); if (k2) { g.globalCompositeOperation = "source-atop"; g.fillStyle = k2; g.fillRect(0, 0, TS, TS); } g.restore(); };
-    const lit = b === B.LANTERN;
+    const lit = b === B.LANTERN || b === B.CHOCHIN;
     const L = document.createElement("canvas"); L.width = L.height = size;
     quad(f[1], [a, h, 0, ht, cx - a, top + h], lit ? "rgba(0,0,0,.08)" : "rgba(10,14,34,.28)");
     quad(f[1], [a, -h, 0, ht, cx, top + 2 * h], lit ? "rgba(0,0,0,.2)" : "rgba(10,14,34,.5)");
@@ -1932,6 +1962,18 @@ window.W3 = (function () {
   let onLand = null;
   function doLaunch(cb) { if (launch) return false; const pad = c => c[1] < 13, cells = PLANS.rocket.filter(c => !pad(c) && vox[idx(c[0], c[1], c[2])] === c[3]); if (cells.length < 20) return false; hidden = new Set(cells.map(c => idx(c[0], c[1], c[2]))); launch = { t: 0, cells, up: 0 }; onLand = cb || null; dirtyAt(81, 78, true); return true; }
 
+  // おとしだまの ふくろ(お正月だけ)。beam = 光の はしら(なかなか 見つからない とき)
+  let treasure = null;
+  function drawTreasure(t) {
+    const q = treasure; if (!q) return; const m = yaw(q.x, q.y + .45 + Math.sin(t * 2.2) * .16, q.z, t * 1.25, q.big ? 1.55 : 1.3), rd = C("#dc2f2a"), dk = C("#a81d1d"), go = C("#ffcc3d"), wh = C("#fffaf0");
+    box(m, -.42, 0, -.09, .84, 1.18, .18, rd, .3); box(m, -.45, .84, -.115, .9, .36, .23, dk, .25); box(m, -.45, .8, -.12, .9, .06, .24, go, .9);
+    if (q.big) { box(m, -.06, 0, -.105, .12, .8, .21, go, .9); box(m, -.42, .36, -.105, .84, .1, .21, go, .9); [-1, 1].forEach(k => box(m, k * .17 - .13, .33, -.15, .26, .16, .3, wh, .5)); box(m, -.07, .33, -.17, .14, .16, .34, go, 1.1); }
+    else { box(m, -.2, .22, -.11, .4, .4, .22, wh, .45); box(m, -.11, .31, -.12, .22, .22, .24, go, .9); }
+    if (hard(Math.floor(q.x), Math.floor(q.y) - 1, Math.floor(q.z))) box(ID(q.x, q.y + .02, q.z), -.45, 0, -.45, .9, .01, .9, [0, 0, 0, .3]);
+    if (Math.random() < .3) puff(q.x, q.y + .9, q.z, rgb("#ffe27a"), 1, 1.2, 1.8, 2.2, .9, .13);
+  }
+  function drawBeam(t) { const q = treasure; if (!q || !q.beam) return; const k = .5 + .5 * Math.sin(t * 3); box(ID(q.x, q.y, q.z), -.45, 1.9, -.45, .9, 60, .9, [1, .86, .35, .34 + k * .2], 1.4 + k); }
+
   // 雲
   const CLOUDS = (() => { const r = rng(404), o = []; for (let i = 0; i < 13; i++) { const c = { x: r() * 520 - 200, y: 62 + r() * 42, z: -230 + r() * 190, v: .7 + r() * .8, b: [] }, n = 6 + Math.floor(r() * 6); for (let k = 0; k < n; k++) { const e = Math.sin((k + .5) / n * 3.14), w = 9 + r() * 12; c.b.push([k * 8 - n * 4 + r() * 4, r() * 2, r() * 10 - 5, w, 3 + e * (4 + r() * 7), 8 + r() * 10]); } o.push(c); } return o; })();
   function drawClouds(dt) { for (const c of CLOUDS) { c.x += c.v * dt; if (c.x > 330) c.x = -230; const k = mood.cloud, col = [k[0], k[1], k[2], .93]; for (const b of c.b) box(ID(c.x, c.y, c.z), b[0], b[1], b[2], b[3], b[4], b[5], col, mood.night > .9 ? 0 : .18); } }
@@ -1956,14 +1998,14 @@ window.W3 = (function () {
     const vis = chunks.filter(visible); common(P.vox); gl.uniform1f(P.vox.u.uGlass, 0); gl.disable(gl.CULL_FACE); for (const c of vis) if (c.n) { gl.bindVertexArray(c.vao); gl.drawElements(gl.TRIANGLES, c.n, gl.UNSIGNED_INT, 0); }
     // うごくもの(すきとおらない)
     common(P.mod); gl.bindVertexArray(farMesh.vao); gl.drawElements(gl.TRIANGLES, farMesh.n, gl.UNSIGNED_INT, 0);
-    dn = 0; stepPets(dt); drawExtras(dt, time); const petsFrom = dn; drawPets(); drawMe(); void petsFrom;
+    dn = 0; stepPets(dt); drawExtras(dt, time); const petsFrom = dn; drawPets(); drawMe(); drawTreasure(time); void petsFrom;
     for (const p of parts) { p.t += dt; p.vy -= (p.g > 1 ? 4 : 14) * dt; if (p.g > 1) { p.vx *= .97; p.vy *= .985; p.vz *= .97; } p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; const k = 1 - p.t / p.l, s = p.s * Math.sqrt(Math.max(0, k)); if (k > 0) box(ID(p.x, p.y, p.z), -s / 2, -s / 2, -s / 2, s, s, s, [p.c[0], p.c[1], p.c[2], 1], p.g); } parts = parts.filter(p => p.t < p.l);
     if (mood.night > .9) for (let i = 0; i < 26; i++) { const a = i * 2.4, x = 64 + Math.sin(time * .22 + a) * 7 + Math.cos(a * 3) * 22, z = 74 + Math.cos(time * .19 + a * 1.7) * 6 + Math.sin(a * 5) * 20, y = 14.4 + Math.sin(time * .8 + a) * 1.1, b = .5 + .5 * Math.sin(time * 2 + a * 4); box(ID(x, y, z), 0, 0, 0, .13, .13, .13, rgb("#dfff7a"), 1 + b * 5); }   // ほたる
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); drawDyn();
     // 水
     common(P.wat); gl.bindVertexArray(emptyVao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     // 雲・せっけいず(すきとおる)
-    gl.enable(gl.CULL_FACE); dn = 0; drawClouds(dt); drawGhost(dt); drawDyn(true);
+    gl.enable(gl.CULL_FACE); dn = 0; drawClouds(dt); drawGhost(dt); drawBeam(time); drawDyn(true);
     gl.depthMask(false); common(P.vox); gl.uniform1f(P.vox.u.uGlass, 1); for (const c of vis) if (c.gn) { gl.bindVertexArray(c.gvao); gl.drawElements(gl.TRIANGLES, c.gn, gl.UNSIGNED_INT, 0); } gl.depthMask(true); gl.bindVertexArray(null);
   }
   function drawDyn(keepBlend) { if (!dn) return; common(P.mod); gl.bindBuffer(gl.ARRAY_BUFFER, dyn.buf); gl.bufferData(gl.ARRAY_BUFFER, DA.subarray(0, dn * 11), gl.STREAM_DRAW); gl.bindVertexArray(dyn.vao); gl.drawElements(gl.TRIANGLES, Math.min(dn / 4 * 6, MAXQ * 6), gl.UNSIGNED_INT, 0); if (!keepBlend) gl.enable(gl.BLEND); }
@@ -2035,6 +2077,7 @@ window.W3 = (function () {
     blend(a, b, t) { const A = MOOD[a], B = MOOD[b], o = {}; for (const k in A) o[k] = Array.isArray(A[k]) ? A[k].map((v, i) => mix(v, B[k][i], t)) : mix(A[k], B[k], t); o.sun = nrm(o.sun); mood = o; shDirty = true; },      // 空の色を 2つの あいだに する(日がくれる)
     sleep(on) { if (me) { me.sleep = !!on; if (on) me.a = (rig.yt === null ? rig.yaw : rig.yt) - 1.25; } }, ghost(id, nx) { ghost = id && PLANS[id] ? id : null; nextC = nx || null; }, planThumb, setDone(o) { done = o; }, hopPet(p) { p.hop = 1; p.to = null; p.st = 2; },
     stopGlide() { camTo = null; }, topAt: topY, tally,
+    treasure(o) { if (o !== undefined) treasure = o; return treasure; }, isHard: (x, y, z) => hard(Math.floor(x), Math.floor(y), Math.floor(z)),
     // ---- じぶんを うごかす ----
     spawn, get me() { return meOn ? me : null; }, get following() { return following; }, get rig() { return rig; },
     stick(x, y) { stick.x = x; stick.y = y; },
@@ -3020,7 +3063,7 @@ window.W3 = (function () {
   const OLD_STORE_KEY = "kotoba-craft-v1";
   const BACKUP_KEY = "coin-quest-v1-bak";
   const UNDO_KEY = "coin-quest-v1-undo";
-  const SAVE_VER = 13;            // 保存の形をかえたら +1 する。上げるとこうしん前の控えが残る
+  const SAVE_VER = 14;            // 保存の形をかえたら +1 する。上げるとこうしん前の控えが残る
   const PLAYERS = { taiga: "たいが", gaku: "がく" };
 
   // ---------------------------------------------------------------
@@ -3776,10 +3819,10 @@ window.W3 = (function () {
       item("goMa", "ma", ICONS.pick, "さんすう", (cmHas("sansu") ? "カード・" : "") + "けいさん・かたち・むしくい・つみき");
     const go = $("goWorld"); go.hidden = !on3D;
     if (on3D) {
-      const w = wd(), id = curPlan() || nextPlan(), gift = !w.gift || w.day !== todayKey(), zz = !gift && sunOn() && sunLeft() <= 0;
-      go.className = "wd-go" + (gift ? " gift" : zz ? " zz" : "");
-      go.innerHTML = '<img alt="" src="' + (gift ? W3.chestURL(0) : id ? W3.planThumb(id, 200) : W3.chestURL(1)) + '"><span><span class="t1">じぶんの せかい</span><span class="t2">' +
-        (!w.gift ? "プレゼントが とどいているよ!" : gift ? "きょうの プレゼントが あるよ!" : zz ? "よるだよ。もんだいを やると あさに なる" : id ? esc(PLN[id][0]) + " あと " + W3.planLeft(id).length + "こ" : "すきなものを つくろう") + '</span></span>';
+      const w = wd(), id = curPlan() || nextPlan(), gift = !w.gift || w.day !== todayKey(), bag = nyCur() >= 0, zz = !gift && sunOn() && sunLeft() <= 0;
+      go.className = "wd-go" + (gift || bag && !zz ? " gift" : zz ? " zz" : "");
+      go.innerHTML = '<img alt="" src="' + (bag && !zz ? "data:image/svg+xml," + encodeURIComponent(BAGI(ny().g === 0)) : gift ? W3.chestURL(0) : id ? W3.planThumb(id, 200) : W3.chestURL(1)) + '"><span><span class="t1">じぶんの せかい</span><span class="t2">' +
+        (!w.gift ? "プレゼントが とどいているよ!" : bag && !zz ? "おとしだまが かくれているよ!" : gift ? "きょうの プレゼントが あるよ!" : zz ? "よるだよ。もんだいを やると あさに なる" : nyMore() ? "もんだいを やると ふくろが かくれるよ" : id ? esc(PLN[id][0]) + " あと " + W3.planLeft(id).length + "こ" : "すきなものを つくろう") + '</span></span>';
       go.onclick = enterWorld;
     }
     $("goEn").onclick = renderHome;
@@ -5709,8 +5752,9 @@ window.W3 = (function () {
   // ブロック番号(W3.B)は 保存に入っているので 変えない。 [えいご, 日本語]
   const BN = { 20: ["wood", "きのいた"], 6: ["log", "まるた"], 21: ["glass", "ガラス"], 7: ["leaves", "はっぱ"],
     22: ["stone", "いし"], 23: ["brick", "れんが"], 24: ["iron", "てつ"], 25: ["gold", "きん"], 26: ["crystal", "すいしょう"],
-    27: ["roof", "やね"], 28: ["white", "しろ"], 29: ["red", "あか"], 30: ["blue", "あお"], 31: ["yellow", "きいろ"], 32: ["lantern", "ランタン"], 2: ["dirt", "つち"] };
-  const BAR = [20, 6, 21, 7, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 2];
+    27: ["roof", "やね"], 28: ["white", "しろ"], 29: ["red", "あか"], 30: ["blue", "あお"], 31: ["yellow", "きいろ"], 32: ["lantern", "ランタン"], 2: ["dirt", "つち"],
+    33: ["daruma", "だるま"], 34: ["kadomatsu", "かどまつ"], 35: ["rice cake", "かがみもち"], 36: ["paper lantern", "ちょうちん"] };      // お正月の ふくろ だけから 出る
+  const BAR = [20, 6, 21, 7, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 2];
   const RARE = { 7: .5, 25: .25, 26: .25, 32: .6, 24: .8 };   // ふつうに出るときの 出やすさ(書いていないものは 1)
   const SUBJ = { en: { name: "えいご", bs: [20, 6, 21, 7], go: () => renderHome() }, ma: { name: "さんすう", bs: [22, 23, 24, 25, 26], go: () => renderMHome() },
     kg: { name: "こくご", bs: [27, 28, 29, 30, 31, 32], go: () => renderKgHome() } };
@@ -5787,12 +5831,12 @@ window.W3 = (function () {
     if (!on3D) return;
     const needs = curPlan() ? planLack(curPlan()) : {}, got = rollLoot(sub, n);
     for (const b in got) addInv(b, got[b]);
-    wd().got += n; logDay(0, 1); const sunGot = sunAdd() > 5; save();
-    const body = $(id), box = document.createElement("div"); box.className = "chestbox";
+    wd().got += n; logDay(0, 1); const sunGot = sunAdd() > 5, nyGot = nyPlay(); save();
+    const body = $(id), box = document.createElement("div"); box.className = "chestbox"; body.classList.toggle("two", !!(sunGot && nyGot));
     box.innerHTML = '<button class="chest" aria-label="たからばこを あける"><img alt="" src="' + W3.chestURL(0) + '"></button><p class="chest-t">たからばこを あけよう!</p>';
     body.insertBefore(box, body.lastElementChild);
     const open = () => {
-      sfxChest(); box.innerHTML = '<div class="chest open"><img alt="" style="height:92px" src="' + W3.chestURL(1) + '"></div>' + lootHTML(got, needs) + (sunGot ? '<p class="sunplus">' + SUNP(1) + (wd().night ? "おひさまが のぼったよ! せかいに いけるよ" : "おひさま +1") + '</p>' : "");
+      sfxChest(); box.innerHTML = '<div class="chest open"><img alt="" style="height:92px" src="' + W3.chestURL(1) + '"></div>' + lootHTML(got, needs) + (sunGot ? '<p class="sunplus">' + SUNP(1) + (wd().night ? "おひさまが のぼったよ! せかいに いけるよ" : "おひさま +1") + '</p>' : "") + (nyGot ? '<p class="sunplus">' + BAGI() + 'おとしだまの ふくろが かくれたよ!</p>' : "");
       const row = body.lastElementChild, b = document.createElement("button"); b.className = "btn gold"; b.textContent = "せかいに おく ▶"; b.onclick = enterWorld; row.appendChild(b);
       const big = Object.keys(got).sort((x, y) => got[y] - got[x])[0]; setTimeout(() => speak(got[big] + " " + BN[big][0] + (/^(wood|glass|stone|iron|gold|leaves|crystal)$/.test(BN[big][0]) || got[big] === 1 ? "" : "s") + "!"), 420);
       box.scrollIntoView({ block: "nearest", behavior: "smooth" });
@@ -5923,18 +5967,18 @@ window.W3 = (function () {
     if (!on3D) return;
     unlockAudio(); rollDay();
     if (worldOf !== wd()) loadWorld();
-    wTool = 0; wBusy = false; digStop(); mode = 0; W3.camMode(8, null); touchReset(); resHide(); beat = 0; W3.hooks.tick = dt => { beat = performance.now(); wTick(); rescueTick(dt); sunTick(dt); }; W3.hooks.step = b => { if (b) thud(b === 4 || b === 8 ? 900 : b < 3 ? 420 : 620, .05, .09); };
+    wTool = 0; wBusy = false; digStop(); mode = 0; W3.camMode(8, null); touchReset(); resHide(); beat = 0; W3.hooks.tick = dt => { beat = performance.now(); wTick(); rescueTick(dt); nyTick(dt); sunTick(dt); }; W3.hooks.step = b => { if (b) thud(b === 4 || b === 8 ? 900 : b < 3 ? 420 : 620, .05, .09); };
     const w = wd(); if (!w.cur || w.done[w.cur] && !W3.planLeft(w.cur).length) w.cur = nextPlan();
     if (sunOn() && (!w.gift || w.day !== todayKey())) w.sun = Math.max(sunLeft(), sunUnit());                    // その日の 1回めは いつでも 朝
     const asleep = sunOn() && sunLeft() <= 0; if (!asleep && w.night) { w.night = 0; morning = true; dawn = 3; }
-    goPlan(w.cur, nextCell()); show("wscreen"); refreshWorld(); W3.follow(1.2);
+    goPlan(w.cur, nextCell()); bagI = -2; nySync(); show("wscreen"); refreshWorld(); W3.follow(1.2);
     renderW(); sunB = ""; sunBar(); sunSky(true);
     if (asleep) nightFall(true); else if (!w.gift) firstGift(); else if (w.day !== todayKey()) dayGift(); else startPlay();
   }
   function wGuide() { if (curPlan()) wSay("ひかっている ところに おけるよ", 3200); else wSay("すきなものを つくろう!", 2600); }
   let morning = false;
   function startPlay() { if (!wd().tut) tutStart(); else if (sunOn() && !wd().hi) sunIntro(); else if (morning) { wSay("<b>Good morning!</b>あさだよ!", 3000); speak("Good morning!"); } else wGuide(); morning = false; }
-  function exitWorld(go) { stopHold(); digStop(); tutEnd(); resHide(); touchReset(); W3.hooks.tick = W3.hooks.step = null; W3.stick(0, 0); W3.jump(false); if (!wDirty) save(); worldFlush(); W3.ghost(null); closePop(); if (sunOn()) W3.mood(myTheme()); (go || renderPick)(); }
+  function exitWorld(go) { stopHold(); digStop(); tutEnd(); resHide(); touchReset(); W3.hooks.tick = W3.hooks.step = null; W3.stick(0, 0); W3.jump(false); if (!wDirty) save(); worldFlush(); W3.ghost(null); W3.treasure(null); closePop(); if (sunOn()) W3.mood(myTheme()); (go || renderPick)(); }
   function nextCell() {                                      // つぎに おくマス。ざいりょうが あるものを 下から
     const id = curPlan(); if (!id) return null; const l = W3.planLeft(id); return l.find(c => invOf(c[3]) > 0) || null;
   }
@@ -6062,6 +6106,86 @@ window.W3 = (function () {
       if (!W3.launch(() => { wBusy = false; W3.follow(1.2); wSay("<b>Welcome back!</b>おかえり!", 2600); speak("Welcome back!"); })) { wBusy = false; W3.follow(); } }, 3700);
   }
 
+  // ---------------------------------------------------------------
+  // お正月の ふくろ さがし(2026-12-24 親と決めた)。毎年 1月1日〜7日だけ
+  //   ・1日〜3日に 3こずつ、ぜんぶで 9こ。その日の 1こは すぐ、のこり 2こは もんだいを 1回やるごとに 1こ ふえる(せかい ばかりに ならないように)
+  //   ・来られない日が あっても 7日までは ひろえる。1つずつ 順番に かくれる
+  //   ・英語の声の ヒントを きいて さがす。25秒で 日本語、50秒で 光の はしらと やじるし(かならず 見つかる)
+  //   ・いちばん はじめの ふくろは 親から。金額・なまえ・ひとことは 親メニューで 決める(この端末の中だけに 残る)
+  //   w.ny = { y: 年, g: 見つけた数, k: もんだいで ふえた数 } / w.oto = { amt, from, msg }
+  // ---------------------------------------------------------------
+  const NY_DAYS = 3, NY_END = 7, NY_PER = 3, NY_MAX = NY_DAYS * NY_PER;
+  const NY = [
+    { en: "It's near you! Look around.", ja: "すぐ ちかくに あるよ", get: { 35: 2, 34: 2 } },
+    { en: "It's by the river.", ja: "かわの そばに あるよ", at: [45.5, 0, 64.5], coin: 30, get: { 36: 6 } },
+    { en: "It's in the forest, under a tree.", ja: "もりの きの したに あるよ", at: [18.5, 17, 68.5], coin: 50, get: { 33: 4 } },
+    { en: "It's on the beach.", ja: "すなはまに あるよ", at: [63.5, 12, 109.5], coin: 30, get: { 34: 2, 36: 4 } },
+    { en: "It's under the pink trees.", ja: "ピンクの きの したに あるよ", at: [107.5, 19, 63.5], coin: 40, get: { 33: 4 } },
+    { en: "It's in the cave.", ja: "どうくつの なかに あるよ", at: [88.5, 13, 34.5], coin: 50, get: { 36: 6 } },
+    { en: "It's in the sea. Let's swim!", ja: "うみに あるよ。およごう!", at: [72.5, 9.8, 118.5], coin: 30, get: { 35: 2, 33: 2 } },
+    { en: "It's on the snowy mountain.", ja: "ゆきの やまに あるよ", at: [50.5, 39, 30.5], coin: 40, get: { 36: 6 } },
+    { en: "It's up in the sky! Jump and fly!", ja: "そらに あるよ。ジャンプを おしつづけて とぼう!", at: [64.5, 27, 70.5], coin: 50, far: 3.4, get: { 33: 4, 34: 2, 35: 2, 25: 6 } }
+  ];
+  const BAGI = dad => '<svg class="bagi" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 80" aria-hidden="true"><rect x="6" y="4" width="48" height="72" rx="5" fill="#dc2f2a" stroke="#2a0f10" stroke-width="3"/><path d="M7.5 7h45v14L30 29 7.5 21z" fill="#a81d1d"/><path d="M7.5 21L30 29l22.5-8" fill="none" stroke="#ffcc3d" stroke-width="3"/>' +
+    (dad ? '<path d="M7.5 51h45M30 30v44" stroke="#ffcc3d" stroke-width="5"/><path d="M30 51c-5-10-17-9-15-1 1 5 9 5 15 1c5-10 17-9 15-1-1 5-9 5-15 1z" fill="#fffaf0" stroke="#e0a21e" stroke-width="2"/><circle cx="30" cy="51" r="4" fill="#ffcc3d"/>' : '<circle cx="30" cy="51" r="13" fill="#fffaf0"/><path d="M30 41l3 7 7.500.6-5.700 4.900 1.800 7.300L30 57l-6.600 3.800 1.800-7.300-5.700-4.900 7.500-.6z" fill="#ffb92e"/>') + '</svg>';
+  const SPKI = '<svg class="sp" viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12h6l8-7v22l-8-7H4z" fill="#fff"/><path d="M22 11c3 3 3 7 0 10M25.500 7.500c5 5 5 12 0 17" fill="none" stroke="#ffe27a" stroke-width="2.600" stroke-linecap="round"/></svg>', ARRI = '<svg class="ar" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3l14 17h-8v16H14V20H6z" fill="#ffe14d" stroke="#14141c" stroke-width="2.500" stroke-linejoin="round"/></svg>';
+  const oto = () => Object.assign({ amt: 100, from: "おうちの ひと", msg: "ことしも いっぱい あそぼうね!" }, wd().oto || {});
+  function nyDay() { const d = new Date(); return d.getMonth() === 0 && d.getDate() <= NY_END ? Math.min(d.getDate(), NY_DAYS) : 0; }      // 0 = お正月では ない
+  function ny() { const w = wd(), y = new Date().getFullYear(); if (!w.ny || w.ny.y !== y) w.ny = { y: y, g: 0, k: 0 }; return w.ny; }
+  const nyMore = () => nyDay() > 0 && ny().k < nyDay() * (NY_PER - 1);                                                                    // きょう、もんだいで まだ ふえるか
+  function nyCur() { return on3D && nyDay() && ny().g < Math.min(NY_MAX, nyDay() + ny().k) ? ny().g : -1; }                                // いま かくれている ふくろ
+  function nyPlay() { if (!nyMore()) return 0; ny().k++; return 1; }
+  let bagI = -2, bagP = null, bagT = 0, bagS = 0, bagSaid = false, bagNear = 0, bagUD = 0;
+  function nySpot(i) {
+    const s = NY[i]; let x, y, z;
+    if (s.at) { [x, y, z] = s.at; if (!y) y = W3.topAt(x, z); }
+    else {                                                   // はじめの 1こは、たっている ところの ななめ うしろ
+      const id = curPlan(), p = id ? standSpot(id) : { x: 66, z: 84, w: .1 }, a = id ? planArea(id) : null, py = W3.topAt(p.x, p.z); x = p.x; z = p.z + 7;
+      out: for (const g of [9, 7, 11, 5]) for (const b of [1.25, -1.25, .8, -.8, 1.7, -1.7, .3]) { const X = p.x + Math.sin(p.w + b) * g, Z = p.z + Math.cos(p.w + b) * g, Y = W3.topAt(X, Z); if (Y < 12 || Y > 14 || X < 43 || X > 89 || Z < 50 || Z > 100 || a && Math.max(Math.abs(X - a.x), Math.abs(Z - a.z)) < a.half + 2 || !W3.sees([p.x, py + 1.5, p.z], [X, Y + 1, Z])) continue; x = X; z = Z; break out; }
+      y = W3.topAt(x, z);
+    }
+    while (y < 44 && (W3.isHard(x, y, z) || W3.isHard(x, y + 1, z))) y = Math.floor(y) + 1;
+    return [x, y, z];
+  }
+  function nySync() { const i = nyCur(); if (i !== bagI) { bagI = i; bagT = 0; bagS = 0; bagSaid = false; bagNear = 0; bagUD = 5; bagP = i < 0 ? null : nySpot(i); } nyShow(); }
+  function nyShow() {
+    W3.treasure(bagP ? { x: bagP[0], y: bagP[1], z: bagP[2], big: bagI === 0, beam: bagS > 1 } : null);
+    const el = $("wBag"), on = nyDay() > 0; el.hidden = !on; el.parentElement.classList.toggle("ny", on); if (!on) return; const g = ny().g;
+    el.className = "wd-bag" + (bagP ? bagS > 1 ? " led" : "" : " off"); el.innerHTML = BAGI(bagI === 0) + "<span>" + (bagP ? "ふくろを<br>さがそう" : g >= NY_MAX ? "ぜんぶ<br>みつけた!" : nyMore() ? "もんだいを やると<br>ふくろが でてくる" : "また あした!") + "</span>" + SPKI + ARRI;
+  }
+  function nyHint() {                                        // だんかい 0 英語だけ / 1 日本語も / 2 光の はしらと やじるし
+    if (bagI < 0) return; const s = NY[bagI]; bagSaid = true; wSay("<b>" + esc(s.en) + "</b>" + (bagS ? "<br>" : "") + (bagS ? esc(s.ja) : "") + (bagS > 1 ? "<br>ひかりと やじるしの ほうだよ" : ""), 6000); speak(s.en, .85); nyShow();
+  }
+  function nyAsk() { if (bagI < 0) { const g = ny().g; wSay(g >= NY_MAX ? NY_MAX + "この ふくろを ぜんぶ みつけたよ!" : nyMore() ? "もんだいを 1かい やると ふくろが でてくるよ" : "あした また あたらしい ふくろが かくれるよ", 3400); return; } if (bagSaid && bagS < 2) { bagS++; bagT = bagS === 1 ? 25 : 50; } nyHint(); }
+  let nyQ = 0;
+  function nyTick(dt) {
+    const m = W3.me; if (!m || wBusy || tut) return; if ((nyQ += dt) > 1) { nyQ = 0; if (nyCur() !== bagI) nySync(); } if (!bagP) return;
+    bagT += dt; if (!bagSaid) { if (bagT > 1.8) { bagT = 0; nyHint(); } return; }
+    if (bagS < 1 && bagT > 25 || bagS < 2 && bagT > 50) { bagS++; nyHint(); }
+    const s = NY[bagI], dx = bagP[0] - m.x, dz = bagP[2] - m.z, d = Math.hypot(dx, dz), far = s.far || 1.7;
+    if (bagS > 1) { const a = $("wBag").querySelector(".ar"), y = W3.rig.yaw; if (a) a.style.transform = "rotate(" + Math.atan2(dx * Math.cos(y) - dz * Math.sin(y), -dx * Math.sin(y) - dz * Math.cos(y)).toFixed(2) + "rad)"; }
+    if (bagI > 0 && bagNear < 1 && d < 24) { bagNear = 1; if (bagT > 3) { wSay("<b>Warmer!</b>ちかづいて きたよ", 2400); speak("You're getting warmer!", .9); } }
+    if (bagI > 0 && bagNear < 2 && d < 10) { bagNear = 2; if (bagT > 3) { wSay("<b>Hot!</b>すぐ そこ!", 2400); speak("Hot! It's so close!", .9); } }
+    if (bagUD > 0) bagUD -= dt; else if (d < 5 && Math.abs(bagP[1] - m.y) > 4) { const up = bagP[1] > m.y; bagUD = 9; wSay("<b>" + (up ? "Look up!" : "Look down!") + "</b>" + (up ? "うえだよ。ジャンプを おしつづけて とぼう!" : "もっと したの ほうだよ"), 3600); speak(up ? "Look up! It's up there!" : "Look down! It's down there!", .9); }
+    if (d < far && m.y > bagP[1] - (s.far || 2.2) && m.y < bagP[1] + 2.6) nyFound(bagI);
+  }
+  function yenHTML(n) { let h = ""; if (n > 2499) return h; for (const d of [500, 100, 50, 10, 5, 1]) { const k = Math.floor(n / d); n -= k * d; for (let i = 0; i < Math.min(k, 4); i++) h += '<span class="yen y' + d + '">' + d + '</span>'; } return h; }
+  function nyFound(i, demo) {                                // ふくろを あける。demo = 親メニューの 見本(コインも ブロックも ふえない)
+    const s = NY[i], o = oto(), dad = i === 0, amt = dad ? o.amt : s.coin;
+    pop('<h2>' + (dad ? "あけまして おめでとう!" : "おとしだま みつけた!") + '</h2>' + (dad ? '<p id="nyFrom">' + esc(o.from) + ' から おとしだまだよ</p>' : '<p class="en">You found it!</p>') + '<div id="nyBody"><div class="chestbox"><button class="chest nybag" id="nyOpen" aria-label="あける">' + BAGI(dad) + '</button><p class="chest-t">タップして あけよう!</p></div></div><div class="wd-row" id="nyRow"></div>');
+    unlockAudio(); sfxRight(); speak(dad ? "Happy New Year!" : "You found it!", .9);
+    $("nyOpen").onclick = () => {
+      if (!demo) { ny().g = i + 1; P().coins += amt; for (const b in s.get) addInv(b, s.get[b]); nySync(); save(); renderW(); }
+      if (dad && o.msg) $("nyFrom").remove(); sfxCoins(); coinRain(); if (amt) setTimeout(() => speak(amt + " coins!", .9), 500);
+      $("nyBody").innerHTML = (amt ? '<div class="nycoin">' + yenHTML(amt) + '<b>+' + amt + '</b>コイン</div>' : "") + (dad && o.msg ? '<p class="nymsg">' + esc(o.msg) + '<small>' + esc(o.from) + ' より</small></p>' : "") + lootHTML(s.get);
+      const g = ny().g, row = $("nyRow"), more = !demo && bagI < 0 && nyMore(), all = !demo && g >= NY_MAX;
+      if (more) $("nyBody").insertAdjacentHTML("beforeend", '<p style="margin-top:12px">もんだいを 1かい やると、つぎの ふくろが かくれるよ!</p>'); else if (all) $("nyBody").insertAdjacentHTML("beforeend", '<p style="margin-top:12px">' + NY_MAX + 'この ふくろを ぜんぶ みつけたよ! すごい!</p>'); else if (!demo && bagI < 0) $("nyBody").insertAdjacentHTML("beforeend", '<p style="margin-top:12px">あした また あたらしい ふくろが かくれるよ!</p>');
+      row.innerHTML = (more ? ["en", "kg", "ma"].map(k => '<button class="btn green" data-go="' + k + '">' + SUBJ[k].name + ' ▶</button>').join("") : "") + '<button class="btn ' + (more ? "ghost" : "green") + '" id="nyOk">' + (demo ? "とじる" : bagI >= 0 ? "つぎの ふくろを さがす" : more ? "せかいに もどる" : "やったー!") + '</button>';
+      Array.from(row.querySelectorAll("[data-go]")).forEach(b => { b.onclick = () => exitWorld(SUBJ[b.getAttribute("data-go")].go); });
+      $("nyOk").onclick = () => { closePop(); if (all) { const m = W3.me; sfxWin(); for (let k = 0; k < 10; k++) setTimeout(() => { if (m && !$("wscreen").hidden) { W3.burst(m.x + (Math.random() - .5) * 16, m.y + 7 + Math.random() * 7, m.z + (Math.random() - .5) * 16); thud(180, .3, .5); } }, k * 300); speak("You found them all! Happy New Year!", .9); } };
+    };
+  }
+
   // ---- れんしゅう: 1つずつ やってみる。できたら つぎへ(時間せいげん なし・とばせる)
   let tut = null, mode = 0;
   const TUT = [
@@ -6133,7 +6257,7 @@ window.W3 = (function () {
     st.addEventListener("pointermove", e => { const p = downs.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY; if (e.pointerId === sid) mv(p.x, p.y); else if (Math.hypot(p.x - p.sx, p.y - p.sy) > 14) take(e); }); ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => st.addEventListener(t, e => { downs.delete(e.pointerId); if (e.pointerId === sid) off(); }));
     const jb = $("wJump"), jOff = () => { jb.classList.remove("on"); W3.jump(false); };
     jb.addEventListener("pointerdown", e => { e.preventDefault(); try { jb.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } if (wBusy) return; W3.follow(); jb.classList.add("on"); W3.jump(true); beep(330, .07, "triangle", .06); }); ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => jb.addEventListener(t, jOff));
-    touchReset = () => { ps.clear(); calm(); downs.clear(); off(); jOff(); }; $("wRes").onclick = () => { if (!wBusy) goHome(); };
+    touchReset = () => { ps.clear(); calm(); downs.clear(); off(); jOff(); }; $("wRes").onclick = () => { if (!wBusy) goHome(); }; $("wBag").onclick = () => { if (!wBusy) nyAsk(); };
     [st, jb, el].forEach(b => b.addEventListener("contextmenu", e => e.preventDefault()));
     // Mac で ためすとき: やじるし / WASD / スペース
     const keys = new Set(), KM = { ArrowUp: "u", KeyW: "u", ArrowDown: "d", KeyS: "d", ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r" }, kb = () => W3.stick((keys.has("r") ? 1 : 0) - (keys.has("l") ? 1 : 0), (keys.has("u") ? 1 : 0) - (keys.has("d") ? 1 : 0));
@@ -6233,6 +6357,11 @@ window.W3 = (function () {
       '<div class="row"><label for="playerSel">プレイヤー</label><select id="playerSel">' +
       Object.entries(PLAYERS).map(([k, v]) => '<option value="' + k + '"' + (k === state.player ? " selected" : "") + '>' + v + '</option>').join("") +
       '</select></div>' +
+      (on3D && (new Date().getMonth() === 11 || nyDay()) ? '<p class="hint" style="margin-top:12px"><b>お年玉のふくろ さがし</b>（1月1日〜7日。「じぶんの せかい」にふくろが9つ隠れます。最初の1つは、ここで決めた金額と一言が入った「親からのふくろ」です）</p>' +
+      '<div class="row"><label for="otoAmt">金額</label><input class="amt" id="otoAmt" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" value="' + oto().amt + '"><span class="hint">コイン（ほかの8つは合わせて' + NY.reduce((a, s) => a + (s.coin || 0), 0) + 'コイン）</span></div>' +
+      '<div class="row"><label for="otoFrom">だれから</label><input id="otoFrom" type="text" maxlength="16" value="' + esc(oto().from) + '" style="font-size:16px;padding:6px;flex:1;min-width:0"></div>' +
+      '<div class="row"><label for="otoMsg">ひとこと</label><input id="otoMsg" type="text" maxlength="50" value="' + esc(oto().msg) + '" style="font-size:16px;padding:6px;flex:1;min-width:0"></div>' +
+      '<div class="row"><button class="btn small" id="otoSave">保存</button><button class="btn small ghost" id="otoDemo">見本を見る</button><span class="hint" id="otoNote">' + (nyDay() ? "見つけたふくろ " + ny().g + " / " + NY_MAX : "子どもが読めるよう、ひらがなで書くのがおすすめです") + '</span></div>' : "") +
       '<div class="row"><label for="questSel">現在の漢字の課題</label><select id="questSel">' +
       QUESTS.map(q => '<option value="' + q.id + '"' + (q.id === state.quest ? " selected" : "") + '>' + esc(qName(q)) + '</option>').join("") +
       '</select></div>' +
@@ -6355,6 +6484,11 @@ window.W3 = (function () {
       '</div>';
     document.body.appendChild(div);
     $("playerSel").onchange = e => { state.player = e.target.value; save(); closeParent(); renderPick(); };
+    if ($("otoSave")) {
+      const keep = () => { const v = parseInt($("otoAmt").value.normalize("NFKC").replace(/[^0-9]/g, ""), 10); wd().oto = { amt: isFinite(v) ? Math.min(v, 9999) : 100, from: $("otoFrom").value.trim() || "おうちの ひと", msg: $("otoMsg").value.trim() }; save(); $("otoAmt").value = wd().oto.amt; };
+      $("otoSave").onclick = () => { keep(); $("otoNote").textContent = "保存しました（" + PLAYERS[state.player] + "のふくろ）"; };
+      $("otoDemo").onclick = () => { keep(); closeParent(); nyFound(0, true); };
+    }
     $("questSel").onchange = e => { state.quest = e.target.value; save(); closeParent(); renderPick(); };
     $("dueSave").onclick = () => { const v = $("dueNew").value; if (/^\d{4}-\d{2}-\d{2}$/.test(v)) { state.dues[state.quest] = v; P().today.kcap = null; save(); alert("漢字のテスト日を " + v + " にしました"); } else alert("日付を選んでください"); };
     $("cmMode").onchange = e => { state.cmMode = e.target.value; save(); closeParent(); renderPick(); };
