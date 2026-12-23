@@ -1069,6 +1069,8 @@
   .wd-ring { position: absolute; width: 108px; height: 108px; margin: -54px 0 0 -54px; display: none; pointer-events: none !important; } .wd-ring.on { display: block; } .wd-ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
   .wd-ring circle { fill: none; stroke-width: 11; } .wd-ring .a { stroke: rgba(10, 12, 24, .5); } .wd-ring .b { stroke: #ffe14d; stroke-dasharray: 264; stroke-dashoffset: 264; } .wd-ring.on .b { animation: ringf .52s linear forwards; }
   @keyframes ringf { to { stroke-dashoffset: 0; } }
+  .wd-res { position: absolute; left: 50%; top: calc(172px + var(--wt)); transform: translateX(-50%); z-index: 3; white-space: nowrap; font-size: 25px; padding: 14px 28px 18px; animation: glowb .9s ease-in-out infinite; } .wd-res[hidden] { display: none; }
+  .wd-res:active { transform: translateX(-50%) translateY(4px); } .wd.tut .wd-res { top: calc(246px + var(--wt)); }
   .wd-say img { width: 30px; height: 30px; vertical-align: -8px; margin-right: 6px; }
   .wd-help { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 6px; } .wd-help > div { padding: 8px 6px 10px; border-radius: 12px; background: rgba(6, 8, 18, .5); font-weight: 800; font-size: 17px; line-height: 1.35; } .wd-help svg { display: block; width: 116px; max-width: 100%; margin: 0 auto 4px; }
   @media (max-width: 819px), (orientation: portrait) {
@@ -1076,6 +1078,10 @@
   }
   @media (max-width: 819px) and (orientation: landscape) { .wd-stick { bottom: calc(100px + env(safe-area-inset-bottom)); width: 170px; height: 170px; } .wd-jump { width: 92px; height: 92px; } }
   @media (max-width: 560px) { .wd-tut { top: calc(82px + var(--wt)); padding: 8px 14px 10px; } .wd-tut b { font-size: 28px; } .wd-tut span { font-size: 17px; } .wd-stick { width: 176px; height: 176px; } .wd-stick s i:nth-child(1) { transform: translateY(-52px); } .wd-stick s i:nth-child(2) { transform: rotate(90deg) translateY(-52px); } .wd-stick s i:nth-child(3) { transform: rotate(180deg) translateY(-52px); } .wd-stick s i:nth-child(4) { transform: rotate(270deg) translateY(-52px); } .wd-stick b { width: 58px; height: 58px; margin: -29px 0 0 -29px; } .wd-jump { width: 96px; height: 96px; } .wd-help { grid-template-columns: repeat(2, 1fr); } .wd-sq { min-width: 48px; min-height: 48px; } .wd.tut .wd-say { top: calc(240px + var(--wt)); } }
+
+  @media (orientation: portrait) { .wd-res { top: calc(206px + var(--wt)); } }
+  @media (max-width: 560px) { .wd-res { top: calc(258px + var(--wt)); font-size: 21px; } .wd.tut .wd-res { top: calc(330px + var(--wt)); } }
+  @media (max-height: 480px) { .wd-res { top: calc(192px + var(--wt)); font-size: 20px; padding: 8px 22px 12px; min-height: 0; } }
 
   /* --- おひさま(のこりの 明るい時間)と 夜 --- */
   .wd-sun { display: flex; align-items: center; gap: 1px; padding: 5px 9px; min-height: 58px; } .wd-sun[hidden], .wd-tr .skybtn[hidden] { display: none; } .wd-sun svg { width: 36px; height: 36px; display: block; }
@@ -1331,6 +1337,7 @@
     <div class="wd-stick" id="wStick" role="button" aria-label="あるく"><s><i></i><i></i><i></i><i></i><b id="wKnob"></b></s></div>
     <button class="wd-jump" id="wJump" aria-label="ジャンプ"><svg viewBox="0 0 48 48" width="50" height="50" aria-hidden="true"><path d="M24 5L43 25H32v17H16V25H5z" fill="#fff" stroke="#14141c" stroke-width="3" stroke-linejoin="round"/></svg><span>ジャンプ</span></button>
     <div class="wd-say off" id="wSay"></div>
+    <button class="btn gold wd-res" id="wRes" hidden></button>
     <div class="wd-bot">
       <div class="wd-bar" id="wBar"></div>
       <button class="btn wd-next green" id="wNext"></button>
@@ -1802,7 +1809,8 @@ window.W3 = (function () {
   // ---------------------------------------------------------------
   // じぶん(ぼうけんか)。左の スティックで あるく・ジャンプ・おしっぱなしで とぶ・水では うく。
   // カメラは いつも うしろから ついてくる。「すすめない」を なくすのが いちばん大事:
-  //   1だんは じどうで のぼる / おしつづけると 3だんまで よじのぼる / ブロックに うまったら 上に出る / せまい入口は まんなかへ よせる
+  //   1だんは じどうで のぼる / おしつづけると 3だんまで ひょいと のぼる。もっと高い かべも よじのぼる(12/23 ふかい穴から 出られなかった) / ブロックに うまったら 上に出る / せまい入口は まんなかへ よせる
+  //   それでも うごけない ときは me.trap(おしているのに うごけていない 秒数)と me.edge(海の はし)を 画面がわが 見て、もどるボタンを 出す
   // ---------------------------------------------------------------
   const BODY = .26, TALL = 1.66, WALK = 5.6;
   let me = null, meOn = false, following = false;
@@ -1813,10 +1821,10 @@ window.W3 = (function () {
   const free = (x, y, z) => !hits(x, y, z);
   function spawn(x, z, look) {                        // look = 顔の かっこうの色
     const y = topY(x, z); if (!me) me = { a: 0, w: 0, t: 0, amp: 0, sw: 0 };
-    Object.assign(me, { x, y: Math.max(y, 9.8), z, vx: 0, vy: 0, vz: 0, lag: 0, air: 0, ground: true, fly: false, stuck: 0, sleep: false }); if (look) me.look = look; meOn = true; stick.x = stick.y = 0; jp.on = false;
+    Object.assign(me, { x, y: Math.max(y, 9.8), z, vx: 0, vy: 0, vz: 0, lag: 0, air: 0, ground: true, fly: false, stuck: 0, trap: 0, tp: null, edge: 0, sleep: false }); if (look) me.look = look; meOn = true; stick.x = stick.y = 0; jp.on = false;
   }
   function slide(m, dx, dz, wet) {
-    if (!dx && !dz) return; let nx = m.x + dx, nz = m.z + dz; const q = Math.hypot(nx - 64, nz - 64); if (q > 61) { nx = 64 + (nx - 64) * 61 / q; nz = 64 + (nz - 64) * 61 / q; }
+    if (!dx && !dz) return; let nx = m.x + dx, nz = m.z + dz; const q = Math.hypot(nx - 64, nz - 64); if (q > 61) { nx = 64 + (nx - 64) * 61 / q; nz = 64 + (nz - 64) * 61 / q; m.edge = .3; }
     if (free(nx, m.y, nz)) { m.x = nx; m.z = nz; return; }
     const up = wet ? 4 : m.stuck > .8 ? 3 : m.air < .12 ? 1 : 0, fy = Math.floor(m.y + .001);
     for (let k = 1; k <= up; k++) { const y = fy + k; if (!free(m.x, y, m.z)) break; if (free(nx, y, nz)) { m.lag += m.y - y; m.y = y; m.vy = 0; m.x = nx; m.z = nz; m.stuck = 0; m.air = 0; return; } }
@@ -1824,13 +1832,14 @@ window.W3 = (function () {
     if (Math.abs(gap) > .02 && (dx ? free(nx, m.y, mid) : free(mid, m.y, nz))) { const v = m[c] + clamp(gap, -.06, .06); if (dx ? free(m.x, m.y, v) : free(v, m.y, m.z)) m[c] = v; }
   }
   function stepMe(dt) {
-    const m = me; m.t += dt; if (m.sw > 0) m.sw = Math.max(0, m.sw - dt * 4.5);
+    const m = me; m.t += dt; m.edge = Math.max(0, m.edge - dt); if (m.sw > 0) m.sw = Math.max(0, m.sw - dt * 4.5);
     for (let g = 0; g < 40 && hits(m.x, m.y, m.z); g++) { const y = Math.floor(m.y + .001) + 1; m.lag += m.y - y; m.y = y; m.vy = 0; }
     const wet = m.y < SEA - .35, len = Math.hypot(stick.x, stick.y), p = Math.min(1, len), go = p > .14, jet = jp.on && jp.t > .28; let tx = 0, tz = 0;
     if (go) { const s = Math.sin(rig.yaw), c = Math.cos(rig.yaw), v = WALK * (.4 + .6 * p) * (jet || m.fly ? 1.35 : wet ? .8 : 1) / len; tx = (c * stick.x - s * stick.y) * v; tz = (-s * stick.x - c * stick.y) * v; const want = Math.atan2(tx, tz), da = ((want - m.a + 9.42478) % 6.28319 + 6.28319) % 6.28319 - 3.14159; m.a += clamp(da, -13 * dt, 13 * dt); }
     const k = Math.min(1, dt * (m.air < .12 ? 14 : 7)); m.vx += (tx - m.vx) * k; m.vz += (tz - m.vz) * k;
     if (jp.on) jp.t += dt;
     if (jet) { m.vy += (6.6 - m.vy) * Math.min(1, dt * 6); m.fly = true; tally.fly += dt; if (Math.random() < .7) puff(m.x - Math.sin(m.a) * .3, m.y + .5, m.z - Math.cos(m.a) * .3, rgb(Math.random() < .5 ? "#ffcf4d" : "#ffffff"), 1, .8, -4, 1.6, .4, .16); }
+    else if (go && m.stuck > .8 && !m.edge && free(m.x, m.y + .05, m.z)) m.vy = 4.6;                    // 高い かべは よじのぼる
     else if (wet) m.vy += ((SEA - 1.02 - m.y) * 22 - m.vy * 5) * dt;
     else m.vy = Math.max(m.fly ? -6.5 : -18, m.vy - (m.fly ? 12 : 25) * dt);
     if (m.y > 43 && m.vy > 0) m.vy = 0;
@@ -1838,6 +1847,7 @@ window.W3 = (function () {
     const mv = Math.hypot(m.x - ox, m.z - oz); tally.walk += mv; m.stuck = go && mv < Math.hypot(tx, tz) * dt * .25 ? m.stuck + dt : 0;
     const dy = m.vy * dt, v = Math.max(1, Math.ceil(Math.abs(dy) / .4)); m.ground = false;
     for (let i = 0; i < v; i++) { const y = m.y + dy / v; if (free(m.x, y, m.z)) { m.y = y; continue; } if (dy < 0) { m.y = Math.floor(y + .0001) + 1; m.ground = true; m.fly = false; } m.vy = 0; break; }
+    if (!m.tp || Math.hypot(m.x - m.tp[0], m.y - m.tp[1], m.z - m.tp[2]) > 1.2) { m.tp = [m.x, m.y, m.z]; m.trap = 0; } else m.trap = m.edge ? 0 : go ? m.trap + dt : Math.max(0, m.trap - dt * .3);
     m.air = m.ground ? 0 : m.air + dt; m.lag *= Math.exp(-13 * dt); const f0 = Math.floor(m.w / Math.PI); m.w += mv * 1.9; m.amp += ((go && mv > .001 ? Math.min(1, mv / dt / WALK || 0) : 0) - m.amp) * Math.min(1, dt * 10);
     if (hooks.step && m.ground && Math.floor(m.w / Math.PI) !== f0) hooks.step(at(Math.floor(m.x), Math.floor(m.y) - 1, Math.floor(m.z)));
     if (wet && mv > .02 && Math.random() < .3) puff(m.x, SEA + .1, m.z, rgb("#dff6ff"), 2, 1.4, 2, 0, .4, .1);
@@ -5845,7 +5855,7 @@ window.W3 = (function () {
     speak("Good morning! Let's play until the sun goes down.", .9); $("iOk").onclick = () => { wd().hi = 1; save(); closePop(); wGuide(); };
   }
   function nightFall(quick) {                                // ぼうけんかが ねる → まど。もんだいを 1回やると 朝
-    const w = wd(); stopHold(); digStop(); tutEnd(); wBusy = true; W3.stick(0, 0); W3.jump(false); w.sun = 0; w.night = 1; worldSave(true); dawn = 0; sunSky(true); sunBar();
+    const w = wd(); stopHold(); digStop(); tutEnd(); wBusy = true; W3.stick(0, 0); W3.jump(false); w.sun = 0; if (!w.night) trapLog("night"); w.night = 1; worldSave(true); dawn = 0; sunSky(true); sunBar(); wSay("<b>Good night!</b>よるに なったよ", 2300);
     const m = W3.me; if (!quick && (!m || !m.ground || m.y < 12)) goPlan(curPlan(), null); W3.camMode(6.2, .62); W3.follow(1); W3.sleep(true); renderW(); [659, 523, 440, 349].forEach((f, i) => setTimeout(() => beep(f, .3, "triangle", .08), i * 260));
     setTimeout(() => { if ($("wscreen").hidden) return;
       pop('<h2>おやすみなさい</h2><p class="en">Good night!</p><p>もんだいを 1かい やると、おひさまが のぼって つづきが できるよ!</p><div class="wd-sub">' + ["en", "kg", "ma"].map(s => { const l = lackOf(s); return '<div class="wd-subj"><div class="loot">' + (l.length ? l : SUBJ[s].bs).slice(0, 4).map(b => '<span>' + icon(b) + '</span>').join("") + (l.length ? '<em>ほしい!</em>' : "") + '</div><button class="btn green" data-go="' + s + '">' + SUBJ[s].name + ' ▶</button></div>'; }).join("") + '</div><div class="wd-row"><button class="btn ghost small" id="nBye">きょうは おしまい</button></div>');
@@ -5876,8 +5886,8 @@ window.W3 = (function () {
     return alt || { x: 66, z: 84, w: .1 };
   }
   const tiltFor = (c, y) => Math.max(-.02, .34 - Math.max(0, (c ? c[1] : 13) - (y || 13) - 1) * .036);
-  function goPlan(id, c) {                                   // つくる ばしょの まえへ ひとっとび
-    const p = id ? standSpot(id) : { x: 66, z: 84, w: .1 }, me = W3.me, far = !me || Math.hypot(me.x - p.x, me.z - p.z) > 1.5;
+  function goPlan(id, c, force) {                            // つくる ばしょの まえへ ひとっとび
+    const p = id ? standSpot(id) : { x: 66, z: 84, w: .1 }, me = W3.me, far = force || !me || Math.hypot(me.x - p.x, me.z - p.z) > 1.5;
     if (far) { if (me) W3.puff(me.x, me.y + .8, me.z, W3.rgb("#ffffff"), 14, 3, 1, 0, .5, .2); W3.spawn(p.x, p.z, state.player === "gaku" ? "green" : "blue"); W3.puff(p.x, W3.me.y + .8, p.z, W3.rgb("#ffe27a"), 16, 3, 1.5, 1, .6, .18); }
     W3.face(p.w, tiltFor(c)); if (id) W3.aim(p.w, tiltFor(c), planArea(id).d);
   }
@@ -5886,11 +5896,34 @@ window.W3 = (function () {
     if (W3.following && q && q[2] > 0 && q[2] < a.r + 24 && Math.abs(q[0]) < .82 && q[1] > -.6 && q[1] < .74) return;
     if (far > a.r + 11 || far < a.half + 2.5) { goPlan(id, c); W3.follow(); } else { W3.aim(Math.atan2(me.x - a.x, me.z - a.z), tiltFor(c, me.y), a.d); W3.follow(); }
   }
+  // うごけない ときの たすけ(2026-12-23 泰河「もう動けない」)。おしているのに うごけていない とき、もとの ばしょへ もどるボタンを 出す。
+  //   いつ・なぜ 出たかは 親メニューで 見られる(w.trap = [[時刻, わけ], …] さいごの 12こ)
+  const TRAPS = { edge: "海のはし", trap: "はさまった", gl: "3Dの表示が止まった", night: "夜になった" };
+  function trapLog(why) { const w = wd(), l = (w.trap = w.trap || [])[w.trap.length - 1]; if (l && l[1] === why && Date.now() - l[0] < 30000) return; w.trap.push([Date.now(), why]); w.trap = w.trap.slice(-12); }
+  function trapText() { return (wd().trap || []).slice().reverse().map(a => { const d = new Date(a[0]); return (d.getMonth() + 1) + "/" + d.getDate() + " " + d.getHours() + ":" + String(d.getMinutes()).padStart(2, "0") + " " + (TRAPS[a[1]] || ""); }).join("、") || "なし"; }
+  let resWhy = "", resT = 0, seaT = 0;
+  function resHide() { resWhy = ""; resT = seaT = 0; $("wRes").hidden = true; }
+  function rescueTick(dt) {
+    const m = W3.me; if (!m || wBusy) { if (resWhy) resHide(); return; }
+    seaT = m.edge > 0 ? seaT + dt : 0; const why = seaT > .8 ? "edge" : m.trap > 2.2 && !seaT ? "trap" : "";
+    if (why) {
+      resT = 7; if (resWhy) return; resWhy = why; trapLog(why); $("wRes").textContent = why === "edge" ? "しまに もどる" : "うごけない? もどる"; $("wRes").hidden = false;
+      if (why === "edge") { wSay("<b>The sea!</b>ここから さきは うみだよ", 4200); speak("The sea! Let's go back.", .9); } else { wSay("<b>Are you stuck?</b>もどれるよ", 4200); speak("Are you stuck? Push the button.", .9); }
+    } else if (resWhy && (resWhy === "trap" && m.trap === 0 || (resT -= dt) <= 0)) resHide();
+  }
+  function goHome() { stopHold(); digStop(); resHide(); goPlan(curPlan(), nextCell(), true); W3.follow(.6); beep(660, .1, "triangle", .1); wSay("<b>I'm back!</b>もどってきたよ", 2200); speak("I'm back!"); }
+  // 3Dが 端末に 止められて もどらない とき・コマが 進まなくなった ときの 見はり
+  let beat = 0, gone = 0;
+  function worldWatch() {
+    if (!on3D || document.hidden || $("wscreen").hidden) { gone = beat = 0; return; }
+    if (W3.lost) { if (++gone === 1) wSay("ちょっと まってね", 5000); if (gone >= 4) { trapLog("gl"); worldFlush(); save(); location.reload(); } return; }
+    gone = 0; if (beat && performance.now() - beat > 3000) { beat = performance.now(); W3.run(false); W3.run(true, false); }
+  }
   function enterWorld() {
     if (!on3D) return;
     unlockAudio(); rollDay();
     if (worldOf !== wd()) loadWorld();
-    wTool = 0; wBusy = false; digStop(); mode = 0; W3.camMode(8, null); W3.hooks.tick = dt => { wTick(); sunTick(dt); }; W3.hooks.step = b => { if (b) thud(b === 4 || b === 8 ? 900 : b < 3 ? 420 : 620, .05, .09); };
+    wTool = 0; wBusy = false; digStop(); mode = 0; W3.camMode(8, null); touchReset(); resHide(); beat = 0; W3.hooks.tick = dt => { beat = performance.now(); wTick(); rescueTick(dt); sunTick(dt); }; W3.hooks.step = b => { if (b) thud(b === 4 || b === 8 ? 900 : b < 3 ? 420 : 620, .05, .09); };
     const w = wd(); if (!w.cur || w.done[w.cur] && !W3.planLeft(w.cur).length) w.cur = nextPlan();
     if (sunOn() && (!w.gift || w.day !== todayKey())) w.sun = Math.max(sunLeft(), sunUnit());                    // その日の 1回めは いつでも 朝
     const asleep = sunOn() && sunLeft() <= 0; if (!asleep && w.night) { w.night = 0; morning = true; dawn = 3; }
@@ -5901,7 +5934,7 @@ window.W3 = (function () {
   function wGuide() { if (curPlan()) wSay("ひかっている ところに おけるよ", 3200); else wSay("すきなものを つくろう!", 2600); }
   let morning = false;
   function startPlay() { if (!wd().tut) tutStart(); else if (sunOn() && !wd().hi) sunIntro(); else if (morning) { wSay("<b>Good morning!</b>あさだよ!", 3000); speak("Good morning!"); } else wGuide(); morning = false; }
-  function exitWorld(go) { stopHold(); digStop(); tutEnd(); W3.hooks.tick = W3.hooks.step = null; W3.stick(0, 0); W3.jump(false); if (!wDirty) save(); worldFlush(); W3.ghost(null); closePop(); if (sunOn()) W3.mood(myTheme()); (go || renderPick)(); }
+  function exitWorld(go) { stopHold(); digStop(); tutEnd(); resHide(); touchReset(); W3.hooks.tick = W3.hooks.step = null; W3.stick(0, 0); W3.jump(false); if (!wDirty) save(); worldFlush(); W3.ghost(null); closePop(); if (sunOn()) W3.mood(myTheme()); (go || renderPick)(); }
   function nextCell() {                                      // つぎに おくマス。ざいりょうが あるものを 下から
     const id = curPlan(); if (!id) return null; const l = W3.planLeft(id); return l.find(c => invOf(c[3]) > 0) || null;
   }
@@ -5974,7 +6007,7 @@ window.W3 = (function () {
   function petTalk(p) { const s = SAYS[p.k]; if (!s) return; W3.hopPet(p); const t = s[rnd(s.length)]; beep(880, .08, "triangle", .1); if (!$("wscreen").hidden) wSay("<b>" + esc(t[0]) + "</b>" + esc(t[1]), 3400); speak(t[0], .9); return t; }
 
   // ---- 小さい まど
-  function pop(html) { stopHold(); digStop(); wBusy = true; W3.stick(0, 0); W3.jump(false); $("wPop").innerHTML = '<div class="wd-box">' + html + '</div>'; $("wPop").hidden = false; }
+  function pop(html) { stopHold(); digStop(); resHide(); wBusy = true; W3.stick(0, 0); W3.jump(false); $("wPop").innerHTML = '<div class="wd-box">' + html + '</div>'; $("wPop").hidden = false; }
   function closePop() { $("wPop").hidden = true; $("wPop").classList.remove("night"); $("wPop").innerHTML = ""; wBusy = false; if (!$("wscreen").hidden) W3.follow(1); }
   function giftPop(title, line, got, then) {
     pop('<h2>' + title + '</h2><p>' + line + '</p><div class="chestbox"><button class="chest" id="gChest" aria-label="あける"><img alt="" src="' + W3.chestURL(0) + '"></button><p class="chest-t">タップして あけよう!</p></div>');
@@ -6067,20 +6100,23 @@ window.W3 = (function () {
       HV(CUBE(44, 38, "#c98d4c") + FING(66, 26), "トンと タップ<br>ブロックを おく"),
       HV(CUBE(44, 38, "#9aa3ad") + '<circle cx="44" cy="38" r="27" ' + ar + ' stroke-dasharray="120 60"/>' + FING(44, 38), "ながく おす<br>こわす"),
       HV('<circle cx="26" cy="36" r="9" fill="#fff1dc" stroke="#2a1c10" stroke-width="3"/><circle cx="70" cy="36" r="9" fill="#fff1dc" stroke="#2a1c10" stroke-width="3"/><path d="M42 36h12M12 36h-4M88 36h-4" ' + ar + '/>', "2ほんの ゆび<br>ちかく・とおく")
-    ].map(h => "<div>" + h + "</div>").join("") + '</div><div class="wd-row"><button class="btn green" id="hOk">わかった!</button><button class="btn ghost" id="hTry">れんしゅう する</button></div>');
-    $("hOk").onclick = closePop; $("hTry").onclick = () => { closePop(); tutStart(); };
+    ].map(h => "<div>" + h + "</div>").join("") + '</div><div class="wd-row"><button class="btn green" id="hOk">わかった!</button><button class="btn gold" id="hHome">もとの ばしょに もどる</button><button class="btn ghost" id="hTry">れんしゅう する</button></div>');
+    $("hOk").onclick = closePop; $("hHome").onclick = () => { closePop(); goHome(); }; $("hTry").onclick = () => { closePop(); tutStart(); };
   }
   const MODES = [["うしろ", 8, .34], ["じぶんの め", .6, .1], ["うえから", 23, .82]];
 
   // ---- 指の うごき: なぞる=みまわす、2本=近づく・遠のく、トンと タップ=おく、ながく おす=こわす
+  //   iPadを もつ手や 手のひらが さきに ふれていても きくように(12/23): 左の まるは いちばん あたらしい指 / 14pxより うごいた指 が つかう。
+  //   みまわしの ほうは 0.7秒より 長く じっとしている 指を かぞえない。どちらも「はなした」の 知らせが ぬけても つぎの 1回で なおる
+  let touchReset = () => {};
   function bindTouch() {
     const el = $("wTouch"), ps = new Map(); let moved = false, t0 = 0, last = 0, hold = 0, dug = false;
     const two = () => { const a = Array.from(ps.values()); return Math.max(20, Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y)); };
     const calm = () => { clearTimeout(hold); hold = 0; digStop(); };
-    el.addEventListener("pointerdown", e => { try { el.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } ps.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }); calm();
+    el.addEventListener("pointerdown", e => { try { el.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } const now = Date.now(); ps.forEach((p, k) => { if (now - p.t > 700) ps.delete(k); }); ps.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY, t: now }); calm();
       if (ps.size === 1) { moved = dug = false; t0 = Date.now(); const x = e.clientX, y = e.clientY; hold = setTimeout(() => { hold = 0; if (!moved && ps.size === 1) dug = digStart(x, y); }, 330); } else { moved = true; if (ps.size === 2) last = two(); } });
     el.addEventListener("pointermove", e => {
-      const p = ps.get(e.pointerId); if (!p) return; const dx = e.clientX - p.x, dy = e.clientY - p.y;
+      const p = ps.get(e.pointerId); if (!p) return; if (Math.hypot(e.clientX - p.x, e.clientY - p.y) > 2) p.t = Date.now(); const dx = e.clientX - p.x, dy = e.clientY - p.y;
       if (!moved && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) < (dug ? 26 : 11)) return;
       p.x = e.clientX; p.y = e.clientY; if (!moved) { moved = true; calm(); return; } if (wBusy) return; W3.follow();
       if (ps.size === 1) W3.turn(dx, dy); else if (ps.size === 2) { const n = two(); W3.zoom(last / n); last = n; }
@@ -6089,18 +6125,20 @@ window.W3 = (function () {
     ["pointerup", "pointercancel"].forEach(t => el.addEventListener(t, up));
     el.addEventListener("wheel", e => { e.preventDefault(); if (wBusy) return; W3.follow(); W3.zoom(1 + e.deltaY * .0012); }, { passive: false });
     // ひだりの まる。まんなかから どちらへ ずれているか。ふちを おすだけでも その むきへ あるく
-    const st = $("wStick"), kn = $("wKnob"); let sid = null;
+    const st = $("wStick"), kn = $("wKnob"), downs = new Map(); let sid = null;
     const mv = (x, y) => { const q = st.getBoundingClientRect(), R = q.width * .3; let dx = x - q.left - q.width / 2, dy = y - q.top - q.height / 2; const d = Math.hypot(dx, dy), k = d > R ? R / d : 1; dx *= k; dy *= k; kn.style.transform = "translate(" + dx + "px," + dy + "px)"; if (!wBusy) { W3.follow(); W3.stick(dx / R, -dy / R); } };
     const off = () => { sid = null; kn.style.transform = ""; st.classList.remove("on"); W3.stick(0, 0); };
-    st.addEventListener("pointerdown", e => { e.preventDefault(); if (sid !== null) return; sid = e.pointerId; try { st.setPointerCapture(sid); } catch (x) { /* ignore */ } st.classList.add("on"); mv(e.clientX, e.clientY); });
-    st.addEventListener("pointermove", e => { if (e.pointerId === sid) mv(e.clientX, e.clientY); }); ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => st.addEventListener(t, e => { if (e.pointerId === sid) off(); }));
+    const take = e => { sid = e.pointerId; downs.forEach(p => { p.sx = p.x; p.sy = p.y; }); st.classList.add("on"); mv(e.clientX, e.clientY); };
+    st.addEventListener("pointerdown", e => { e.preventDefault(); try { st.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } downs.set(e.pointerId, { x: e.clientX, y: e.clientY, sx: e.clientX, sy: e.clientY }); take(e); });
+    st.addEventListener("pointermove", e => { const p = downs.get(e.pointerId); if (!p) return; p.x = e.clientX; p.y = e.clientY; if (e.pointerId === sid) mv(p.x, p.y); else if (Math.hypot(p.x - p.sx, p.y - p.sy) > 14) take(e); }); ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => st.addEventListener(t, e => { downs.delete(e.pointerId); if (e.pointerId === sid) off(); }));
     const jb = $("wJump"), jOff = () => { jb.classList.remove("on"); W3.jump(false); };
     jb.addEventListener("pointerdown", e => { e.preventDefault(); try { jb.setPointerCapture(e.pointerId); } catch (x) { /* ignore */ } if (wBusy) return; W3.follow(); jb.classList.add("on"); W3.jump(true); beep(330, .07, "triangle", .06); }); ["pointerup", "pointercancel", "lostpointercapture"].forEach(t => jb.addEventListener(t, jOff));
+    touchReset = () => { ps.clear(); calm(); downs.clear(); off(); jOff(); }; $("wRes").onclick = () => { if (!wBusy) goHome(); };
     [st, jb, el].forEach(b => b.addEventListener("contextmenu", e => e.preventDefault()));
     // Mac で ためすとき: やじるし / WASD / スペース
     const keys = new Set(), KM = { ArrowUp: "u", KeyW: "u", ArrowDown: "d", KeyS: "d", ArrowLeft: "l", KeyA: "l", ArrowRight: "r", KeyD: "r" }, kb = () => W3.stick((keys.has("r") ? 1 : 0) - (keys.has("l") ? 1 : 0), (keys.has("u") ? 1 : 0) - (keys.has("d") ? 1 : 0));
     window.addEventListener("keydown", e => { if ($("wscreen").hidden || wBusy || e.metaKey || e.ctrlKey) return; if (e.code === "Space") { e.preventDefault(); if (!e.repeat) { W3.follow(); W3.jump(true); } } else if (KM[e.code]) { e.preventDefault(); keys.add(KM[e.code]); W3.follow(); kb(); } });
-    window.addEventListener("keyup", e => { if (e.code === "Space") W3.jump(false); else if (KM[e.code]) { keys.delete(KM[e.code]); kb(); } }); window.addEventListener("blur", () => { keys.clear(); off(); jOff(); });
+    window.addEventListener("keyup", e => { if (e.code === "Space") W3.jump(false); else if (KM[e.code]) { keys.delete(KM[e.code]); kb(); } }); window.addEventListener("blur", () => { keys.clear(); touchReset(); });
     $("wHelp").onclick = () => { if (!wBusy) { tutEnd(); helpPop(); } };
     $("wView").onclick = () => { if (wBusy) return; mode = (mode + 1) % 3; W3.camMode(MODES[mode][1], MODES[mode][2]); W3.follow(); wSay(MODES[mode][0], 1200); };
     const nb = $("wNext"); nb.addEventListener("pointerdown", e => { e.preventDefault(); startHold(); }); ["pointerup", "pointerleave", "pointercancel"].forEach(t => nb.addEventListener(t, stopHold)); nb.addEventListener("contextmenu", e => e.preventDefault());
@@ -6109,7 +6147,7 @@ window.W3 = (function () {
     $("pick").addEventListener("click", e => { if (!on3D || e.target.closest("button,.purse")) return; const h = W3.pick(e.clientX, e.clientY); if (h && h.pet) { unlockAudio(); petTalk(h.p); } });
     const bye = () => { worldFlush(); if (!$("wscreen").hidden) save(); gfxOk(); };
     $("wSun").onclick = () => { if (!wBusy) wSay("もんだいを 1かい やると おひさまが 1こ ふえるよ", 3200); };
-    window.addEventListener("pagehide", bye); document.addEventListener("visibilitychange", () => { if (document.hidden) { stopHold(); digStop(); off(); jOff(); bye(); } });
+    window.addEventListener("pagehide", bye); document.addEventListener("visibilitychange", () => { if (document.hidden) { stopHold(); touchReset(); bye(); } });
   }
 
   // ---- 画面ごとの 背景。うごかすのは はじめの画面 と せかい だけ(電池と 気ちらし対策)
@@ -6139,7 +6177,7 @@ window.W3 = (function () {
     if (!W3) return; const g = gfx(); if (g.off || (g.t || 0) >= 2) return;
     g.t = (g.t || 0) + 1; gfx(g); setTimeout(gfxOk, 5000);
     try { if (!W3.init($("w3"))) { gfxOk(); return; } } catch (e) { return; }
-    on3D = true; document.body.classList.add("w3"); W3.mood(myTheme()); loadWorld();
+    on3D = true; setInterval(worldWatch, 1000); document.body.classList.add("w3"); W3.mood(myTheme()); loadWorld();
     const id = document.body.getAttribute("data-screen"); if (id === "pick") renderPick(); else setScene(id);
   }
 
@@ -6236,7 +6274,7 @@ window.W3 = (function () {
         '<div class="row"><label for="gfxSel">背景と世界</label><select id="gfxSel"><option value="3d"' + (gfx().off ? "" : " selected") + '>3D（ふつう）</option><option value="lite"' + (gfx().off ? " selected" : "") + '>軽い（平らな絵・世界は使えない）</option></select></div>' +
         '<p class="hint">' + (on3D ? "完成 " + Object.keys(wd().done).length + " / " + PORD.length + (curPlan() ? "・いまは「" + PLN[curPlan()][0] + "」 残り " + W3.planLeft(curPlan()).length + "個" : "") + "・宝箱でもらった合計 " + (wd().got || 0) + "個・手持ち " + Object.values(wd().inv).reduce((a, b) => a + b, 0) + "個"
           : (gfx().t || 0) >= 2 ? "起動の途中で止まったため、自動で軽い背景にしています。「3D」を選ぶともう一度試します" : gfx().off ? "この端末では軽い背景にしています" : "この端末では3Dが使えないため、平らな背景です") + '</p>' +
-        (on3D ? '<div class="row"><label for="wMin">問題1回で世界を遊べる長さ</label><select id="wMin">' + [[3, "3分"], [5, "5分（ふつう）"], [10, "10分"], [0, "区切らない"]].map(o => '<option value="' + o[0] + '"' + (sunUnit() === o[0] * 60 ? " selected" : "") + '>' + o[1] + '</option>').join("") + '</select></div><p class="hint">時間がたつと夕方・夜になり、主人公が眠って終わります。問題を1回やると朝になります（3回ぶんまでためられます）。毎日はじめの1回は、問題をやる前でも遊べます。<br>この7日間：世界で遊んだ時間 約' + Math.round(logWeek()[0] / 60) + '分・問題 ' + logWeek()[1] + '回</p>' : "") +
+        (on3D ? '<div class="row"><label for="wMin">問題1回で世界を遊べる長さ</label><select id="wMin">' + [[3, "3分"], [5, "5分（ふつう）"], [10, "10分"], [0, "区切らない"]].map(o => '<option value="' + o[0] + '"' + (sunUnit() === o[0] * 60 ? " selected" : "") + '>' + o[1] + '</option>').join("") + '</select></div><p class="hint">時間がたつと夕方・夜になり、主人公が眠って終わります。問題を1回やると朝になります（3回ぶんまでためられます）。毎日はじめの1回は、問題をやる前でも遊べます。<br>この7日間：世界で遊んだ時間 約' + Math.round(logWeek()[0] / 60) + '分・問題 ' + logWeek()[1] + '回<br>動けなくなった記録（新しい順）：' + trapText() + '</p>' : "") +
         (on3D ? '<div class="row"><button class="btn small ghost" id="wReset">世界を最初の状態に戻す</button><span class="hint">建てたブロックは手持ちに戻ります</span></div>' : "") : "") +
       '<p class="stat">コイン <b id="panelCoins">' + p.coins + '</b>　英語：クリア ' + p.stagesCleared + '回（プレイ ' + p.stagesPlayed + '回）・今日 ' + p.today.cleared + '回クリア・難易度 ' + P().level + '</p>' +
       '<p class="stat">漢字「' + esc(qName(quest())) + '」 覚えた字 ' + learnedCount() + ' / ' + quest().items.length + '</p>' +
